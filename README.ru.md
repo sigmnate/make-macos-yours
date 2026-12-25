@@ -6,12 +6,18 @@
 <p align="center"><strong>Твой Mac. Твои правила.</strong><br>
 Создавай виджеты, переключай окна свайпом и управляй музыкой прямо из чёлки Mac.</p>
 
+<p align="center">
+  <a href="https://github.com/sigmnate/make-macos-yours/releases/download/v1.1.0/Make-macOS-Yours-ru.mp4"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/trailer-ru.jpg">
+    <img src="docs/media/trailer-ru.webp" width="768" alt="Трейлер Make macOS Yours с русскими титрами. Плеер в чёлке, виджеты, переключение окон и жесты трекпада.">
+  </picture></a><br>
+  <a href="https://github.com/sigmnate/make-macos-yours/releases/download/v1.1.0/Make-macOS-Yours-ru.mp4"><strong>Скачать трейлер со звуком</strong></a> <sub>0:30&nbsp;·&nbsp;MP4&nbsp;·&nbsp;19,8&nbsp;МБ</sub>
+</p>
+
 <p align="center"><a href="https://github.com/sigmnate/make-macos-yours/releases/download/v1.1.0/Make-macOS-Yours-1.1.0-arm64.dmg"><img src="docs/install/download-ru.svg" width="238" height="48" alt="Скачать DMG"></a><br>
 <sub>v1.1.0 для Apple silicon · macOS 14+ · Локальная подпись, без заверения Apple</sub></p>
 
 <p align="center"><a href="#установка"><strong>Установка</strong></a> &nbsp; · &nbsp; <a href="docs/guide.ru.md">Руководство</a> &nbsp; · &nbsp; <a href="PRIVACY.md">Данные и доступ</a> &nbsp; · &nbsp; <a href="CHANGELOG.md">Что нового</a></p>
-
-![Обложка трека и пять анимированных полос эквалайзера по краям чёлки](docs/media/notch.gif)
 
 **Бесплатно, с открытым кодом.** Одно приложение на Swift для Mac с Apple silicon. Без регистрации, рекламы, подписок и аналитики.
 
@@ -82,6 +88,8 @@ fda444be5b1de32c29405a0845b79e0f2910d145c9926da40efab1a7616beee9
 | :--- | :--- |
 | [![Выбор эффекта и настройка анимации окна](website/assets/switcher.png)](website/assets/switcher.png) | [![Студия чёлки с таймером, плеером и шестью стилями](website/assets/notch.png)](website/assets/notch.png) |
 | <kbd>⌘ 3</kbd> Попробуй девять вариантов перехода, настрой вибрацию и повторный клик в Dock. | <kbd>⌘ 6</kbd> Перемотай трек, запусти таймер или закрепи любимые приложения. Для внешнего монитора есть виртуальная чёлка. |
+
+![Обложка трека и пять анимированных полос эквалайзера по краям чёлки](docs/media/notch.gif)
 
 Эквалайзер подбирает цвета обложки. В разделе **«Чёлка → Состав → Музыка»** можно задать свой цвет или градиент. Чтобы в покое оставался обычный вырез камеры, включи «Только при наведении» и выключи «Музыка без наведения».
 

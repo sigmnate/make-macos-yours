@@ -6,12 +6,18 @@
 <p align="center"><strong>Your Mac. Your rules.</strong><br>
 Design desktop widgets, switch windows with a swipe and turn your Mac’s notch into a music player.</p>
 
+<p align="center">
+  <a href="https://github.com/sigmnate/make-macos-yours/releases/download/v1.1.0/Make-macOS-Yours-en.mp4"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/trailer-en.jpg">
+    <img src="docs/media/trailer-en.webp" width="768" alt="Make macOS Yours trailer with English titles, showing the notch player, widgets, window switching and trackpad gestures.">
+  </picture></a><br>
+  <a href="https://github.com/sigmnate/make-macos-yours/releases/download/v1.1.0/Make-macOS-Yours-en.mp4"><strong>Download the trailer with sound</strong></a> <sub>0:30&nbsp;·&nbsp;MP4&nbsp;·&nbsp;19.7&nbsp;MB</sub>
+</p>
+
 <p align="center"><a href="https://github.com/sigmnate/make-macos-yours/releases/download/v1.1.0/Make-macOS-Yours-1.1.0-arm64.dmg"><img src="docs/install/download-en.svg" width="238" height="48" alt="Download DMG"></a><br>
 <sub>v1.1.0 for Apple silicon · macOS 14+ · Self-signed, not notarized by Apple</sub></p>
 
 <p align="center"><a href="#install"><strong>How to install</strong></a> &nbsp; · &nbsp; <a href="docs/guide.md">User guide</a> &nbsp; · &nbsp; <a href="PRIVACY.md">Privacy</a> &nbsp; · &nbsp; <a href="CHANGELOG.md">Release notes</a></p>
-
-![Dynamic notch during music playback, with artwork and an animated five-band equalizer](docs/media/notch.gif)
 
 **Free and open source.** One native Swift app for Apple silicon Macs. No accounts, ads, subscriptions or analytics.
 
@@ -82,6 +88,8 @@ Hold <kbd>⌥ Tab</kbd>, type part of a title or glide across windows with two f
 | :--- | :--- |
 | [![Switching styles and animation settings](website/assets/switcher.png)](website/assets/switcher.png) | [![Notch Studio showing a timer, media controls and six presets](website/assets/notch.png)](website/assets/notch.png) |
 | <kbd>⌘ 3</kbd> Preview nine transitions, tune haptics and choose what a second Dock click does. | <kbd>⌘ 6</kbd> Seek through a track, start a timer or pin app shortcuts. A virtual notch works on external displays. |
+
+![Dynamic notch during music playback, with artwork and an animated five-band equalizer](docs/media/notch.gif)
 
 The equalizer picks up colors from the album cover. Use a custom color or a two-color gradient in **Notch → Layout → Music**. To keep the camera cutout clear, enable **Only on hover** and disable **Music without hovering**.
 
