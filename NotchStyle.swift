@@ -148,7 +148,7 @@ struct NotchDesign: Codable, Equatable {
   var animation: Animation? {
     switch motion {
     case .spring: .spring(duration: duration, bounce: 0.11)
-    case .smooth: .smooth(duration: duration)
+    case .smooth: .timingCurve(0.25, 0, 0.25, 1, duration: duration)
     case .instant: nil
     }
   }

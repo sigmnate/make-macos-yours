@@ -1,6 +1,14 @@
 # Test notes
 
-Builds 39 through 45 were built and exercised on an Apple silicon Mac running macOS 27.3.1. These are local observations, not a compatibility certification or a full security audit.
+We used an Apple silicon Mac running macOS 27.3.1 for the checks below.
+
+## v1.0.1 · Dynamic Notch and installer
+
+- Build 47 passed 74 local checks. These cover centered geometry, the requested frame rate on different displays, animation speed, playback changes, Instant mode and Reduce Motion.
+- A test window on a 120 Hz display ran 12 opening and closing transitions in Smooth mode, with standard indicators, hover-only mode and simulated playback. The previous build repeated the same edge height 10 times during the middle of the motion. Build 47 had no repeats in that sample. Frame timing varies with the display and system load.
+- During a local upgrade from build 46 to 47, the installed panel expanded from 283 × 32 pt to 440 × 146 pt on hover and returned to its compact size. The ⌘Tab shortcut remained active.
+- The DMG passed `hdiutil verify`. The app, extension and media framework on the mounted volume and in a temporary Applications folder matched the signed build. The app and extension retain their v1.0.0 signing requirements. The copied app opened the editor and welcome panel with both English and Russian language settings.
+- The app is self-signed. The build Mac already had Gatekeeper assessments disabled. First launch and WidgetKit registration on a second Mac with default security settings remain unverified.
 
 ## Installer checks for v1.0.0
 

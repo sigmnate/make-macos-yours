@@ -6,8 +6,8 @@
 <p align="center"><strong>Твой Mac. Твои правила.</strong><br>
 Создавай виджеты, переключай окна свайпом и управляй музыкой прямо из чёлки Mac.</p>
 
-<p align="center"><a href="https://github.com/sigmnate/make-macos-yours/releases/download/v1.0.0/Make-macOS-Yours-1.0.0-arm64.dmg"><img src="docs/install/download-ru.svg" width="238" height="48" alt="Скачать DMG"></a><br>
-<sub>v1.0.0 для Apple silicon · macOS 14+ · Локальная подпись, без заверения Apple</sub></p>
+<p align="center"><a href="https://github.com/sigmnate/make-macos-yours/releases/download/v1.0.1/Make-macOS-Yours-1.0.1-arm64.dmg"><img src="docs/install/download-ru.svg" width="238" height="48" alt="Скачать DMG"></a><br>
+<sub>v1.0.1 для Apple silicon · macOS 14+ · Локальная подпись, без заверения Apple</sub></p>
 
 <p align="center"><a href="#установка"><strong>Установка</strong></a> &nbsp; · &nbsp; <a href="docs/guide.ru.md">Руководство</a> &nbsp; · &nbsp; <a href="PRIVACY.md">Данные и доступ</a> &nbsp; · &nbsp; <a href="CHANGELOG.md">Что нового</a></p>
 
@@ -17,7 +17,9 @@
 
 ## Установка
 
-**1. Перетащи приложение в «Программы».** [Скачай DMG](https://github.com/sigmnate/make-macos-yours/releases/download/v1.0.0/Make-macOS-Yours-1.0.0-arm64.dmg), открой его двойным щелчком и перетащи **Make macOS Yours** на папку **Applications** справа. Извлеки образ и запусти приложение из «Программ».
+**Обновляешься с v1.0.0?** Сохрани правки и закрой Make macOS Yours через ⌘Q. Выполни первый шаг и выбери **«Заменить»** в Finder.
+
+**1. Перетащи приложение в «Программы».** [Скачай DMG](https://github.com/sigmnate/make-macos-yours/releases/download/v1.0.1/Make-macOS-Yours-1.0.1-arm64.dmg), открой его двойным щелчком и перетащи **Make macOS Yours** на папку **Applications** справа. Извлеки образ и запусти приложение из «Программ».
 
 <p align="center"><img src="docs/install/finder.png" width="600" alt="Окно образа в Finder. Слева Make macOS Yours, справа ярлык папки «Программы»"></p>
 
@@ -31,13 +33,13 @@
 Если файл лежит в «Загрузках», открой Терминал и выполни эту команду.
 
 ```sh
-shasum -a 256 ~/Downloads/Make-macOS-Yours-1.0.0-arm64.dmg
+shasum -a 256 ~/Downloads/Make-macOS-Yours-1.0.1-arm64.dmg
 ```
 
-Сравни первые 64 символа с [контрольной суммой релиза](https://github.com/sigmnate/make-macos-yours/releases/download/v1.0.0/SHA256SUMS).
+Сравни первые 64 символа с [контрольной суммой релиза](https://github.com/sigmnate/make-macos-yours/releases/download/v1.0.1/SHA256SUMS).
 
 ```text
-87c65805707b6daf644e610750cff3c9d71342c4924617e037a5e3572368947f
+5314b5033d2d392420dc7d3d0b2601bd2fc0c8a5e32ad1c24bac22c6ffb500a1
 ```
 
 Совпадение подтверждает, что файл идентичен опубликованному. Сама по себе контрольная сумма не подтверждает личность разработчика.

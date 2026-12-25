@@ -1,5 +1,6 @@
 #if STUDIO_TESTS
   import AppKit
+  import SwiftUI
 
   @MainActor enum NotchChecks {
     static func run() throws {
@@ -11,6 +12,8 @@
       ArtworkPalette.runChecks()
       try checkMeterColors()
       checkGeometry()
+      checkCenteredTransitions()
+      checkDisplayTiming()
       checkTimer()
       try checkEditing()
     }
@@ -456,6 +459,82 @@
         precondition(compact.contains(preview.frame(for: state)))
       }
       print("PASS asymmetric camera cutout, hidden indicators and a virtual notch")
+    }
+
+    private static func checkCenteredTransitions() {
+      // A non-zero display origin and a camera offset from the display midpoint
+      // catch accidental use of the main screen or the resized window's center.
+      for width in [440.0, 507, 590] {
+        for indicators in [true, false] {
+          let g = NotchGeometry(
+            frame: CGRect(x: -1728, y: 217, width: 1728, height: 1117), inset: 32,
+            leftWidth: 767.5, rightWidth: 775.5, showIndicators: indicators,
+            design: NotchDesign(width: width))
+          let canvas = CGRect(origin: .zero, size: g.open.size)
+          let states: [(NotchMode, Bool)] = [
+            (.closed, false), (.closed, true), (.toast, false), (.open, false),
+          ]
+          for (start, music) in states {
+            let from = g.frame(for: start, playing: music)
+            let first = NotchEdge(surface: g.surface(for: start, playing: music), corner: 23)
+            for (end, playing) in states {
+              let to = g.frame(for: end, playing: playing)
+              let last = NotchEdge(surface: g.surface(for: end, playing: playing), corner: 23)
+              let mask = last.layerPath(in: canvas).boundingBoxOfPath
+              precondition(mask.maxY == canvas.maxY && mask.midX == canvas.midX)
+              precondition(mask.size == to.size)
+              for region in [from, from.union(to), to] {
+                let rect = g.canvas(in: region)
+                precondition(rect.offsetBy(dx: region.minX, dy: region.minY) == g.open)
+              }
+              for step in 0...20 {
+                var edge = first
+                var delta = last.animatableData - first.animatableData
+                delta.scale(by: Double(step) / 20)
+                edge.animatableData += delta
+                let outline = edge.path(in: canvas).boundingRect
+                precondition(abs(outline.midX - canvas.midX) < 0.001 && outline.minY == 0)
+                precondition(
+                  abs(outline.width - (from.width + (to.width - from.width) * CGFloat(step) / 20))
+                    < 0.001)
+              }
+            }
+          }
+        }
+      }
+      print("PASS centered notch silhouette through hover, playback, alert and reverse transitions")
+    }
+
+    private static func checkDisplayTiming() {
+      for style in NotchMotion.allCases {
+        for speed in [0.6, 1.0, 1.8] {
+          let design = NotchDesign(motion: style, speed: speed)
+          for playback in [false, true] {
+            precondition(NotchTransition(design, reduceMotion: true, playback: playback) == nil)
+            let transition = NotchTransition(design, reduceMotion: false, playback: playback)
+            guard let transition else {
+              precondition(style == .instant)
+              continue
+            }
+            precondition(style != .instant)
+            for fps in [48, 60, 120, 144] {
+              let animation = transition.animation(maximumFPS: fps)
+              let range = animation.preferredFrameRateRange
+              precondition(range.maximum == Float(fps) && range.preferred == Float(fps))
+              precondition(range.minimum == min(60, Float(fps)))
+              precondition(animation.keyPath == "path" && animation.duration > 0)
+              if let spring = animation as? CASpringAnimation {
+                precondition(style == .spring && !playback)
+                precondition(abs(spring.perceptualDuration - design.duration) < 0.0001)
+              } else {
+                precondition(style == .smooth || playback)
+                precondition(animation.duration == (playback ? 0.16 : design.duration))
+              }
+            }
+          }
+        }
+      }
+      print("PASS notch display rates, speed presets, playback, instant and Reduce Motion")
     }
 
     private static func checkTimer() {

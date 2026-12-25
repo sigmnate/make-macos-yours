@@ -1,6 +1,7 @@
 import AppKit
 import IOKit.hidsystem
 import IOKit.ps
+import QuartzCore
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -55,6 +56,19 @@ struct NotchGeometry: Equatable {
     case .toast: toast
     }
   }
+
+  // AppKit's viewport uses a bottom-left origin. Keep the SwiftUI canvas
+  // at the same screen coordinates even when the input window is smaller.
+  func canvas(in viewport: CGRect) -> CGRect {
+    open.offsetBy(dx: -viewport.minX, dy: -viewport.minY)
+  }
+
+  // The SwiftUI surface is measured downwards from the top of the display.
+  func surface(for mode: NotchMode, playing: Bool = false) -> CGRect {
+    let visible = frame(for: mode, playing: playing)
+    return CGRect(x: visible.minX - open.minX, y: 0, width: visible.width, height: visible.height)
+  }
+
   @MainActor init(_ screen: NSScreen, showIndicators: Bool = true, design: NotchDesign = .init()) {
     let safe = screen.safeAreaInsets.top
     self.init(
@@ -174,6 +188,10 @@ private final class NotchPanel: NSPanel {
   var handleSettings: (() -> Void)?
   override var canBecomeMain: Bool { false }
   override var canBecomeKey: Bool { false }
+  func fit(_ viewport: CGRect) {
+    if frame != viewport { setFrame(viewport, display: false) }
+    (contentView as? NotchHost)?.placeCanvas(in: frame)
+  }
   override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
     frameRect
   }
@@ -209,7 +227,105 @@ private final class NotchPanel: NSPanel {
   }
 }
 
-private final class NotchHost: NSHostingView<NotchFace> {
+// Move only the outline on the compositor. The two content layouts crossfade
+// at their final sizes, independent of how often SwiftUI updates the player.
+struct NotchTransition {
+  let motion: NotchMotion
+  let duration: Double
+
+  init?(_ design: NotchDesign, reduceMotion: Bool, playback: Bool = false) {
+    guard !reduceMotion, design.duration > 0 else { return nil }
+    motion = playback ? .smooth : design.motion
+    duration = playback ? 0.16 : design.duration
+  }
+
+  func animation(maximumFPS: Int) -> CABasicAnimation {
+    let animation: CABasicAnimation
+    if motion == .spring {
+      animation = CASpringAnimation(perceptualDuration: duration, bounce: 0.11)
+    } else {
+      animation = CABasicAnimation()
+      animation.duration = duration
+      animation.timingFunction = CAMediaTimingFunction(controlPoints: 0.25, 0, 0.25, 1)
+    }
+    animation.keyPath = "path"
+    if maximumFPS > 0 {
+      let rate = Float(maximumFPS)
+      animation.preferredFrameRateRange = .init(
+        minimum: min(60, rate), maximum: rate, preferred: rate)
+    }
+    return animation
+  }
+}
+
+private final class NotchHost: NSView {
+  private let surface = NSView()
+  private let outline = CAShapeLayer()
+  private let canvas: NSHostingView<NotchFace>
+  var rootView: NotchFace {
+    get { canvas.rootView }
+    set { canvas.rootView = newValue }
+  }
+  init(rootView: NotchFace) {
+    canvas = NSHostingView(rootView: rootView)
+    super.init(frame: CGRect(origin: .zero, size: rootView.geometry.closed.size))
+    clipsToBounds = true
+    autoresizesSubviews = false
+    canvas.sizingOptions = []
+    surface.wantsLayer = true
+    surface.autoresizesSubviews = false
+    surface.layer?.mask = outline
+    addSubview(surface)
+    surface.addSubview(canvas)
+    placeCanvas(in: rootView.geometry.closed)
+    updateOutline()
+  }
+  required init?(coder: NSCoder) { nil }
+  func placeCanvas(in viewport: CGRect) {
+    let target = rootView.geometry.canvas(in: viewport)
+    if surface.frame != target { surface.frame = target }
+    if canvas.frame != surface.bounds { canvas.frame = surface.bounds }
+  }
+  override func viewDidChangeBackingProperties() {
+    super.viewDidChangeBackingProperties()
+    outline.contentsScale = window?.backingScaleFactor ?? 1
+  }
+  func updateOutline(
+    _ transition: NotchTransition? = nil, completion: (@MainActor () -> Void)? = nil
+  ) {
+    let model = rootView.model
+    let rect = rootView.geometry.surface(for: model.mode, playing: model.musicPresent)
+    let edge = NotchEdge(surface: rect, corner: model.preferences.design.radius)
+    let path = edge.layerPath(in: surface.bounds)
+    // A reversal starts at the visible contour, never the old destination.
+    let start = outline.presentation()?.path ?? outline.path
+    CATransaction.begin()
+    CATransaction.setDisableActions(true)
+    defer { CATransaction.commit() }
+    outline.frame = surface.bounds
+    outline.path = path
+    outline.opacity = 1
+    guard let transition, let start, start != path else {
+      outline.removeAnimation(forKey: "path")
+      if let completion { completion() } else { finishOutline() }
+      return
+    }
+    let animation = transition.animation(maximumFPS: window?.screen?.maximumFramesPerSecond ?? 0)
+    animation.fromValue = start
+    animation.toValue = path
+    CATransaction.setCompletionBlock { Task { @MainActor in completion?() } }
+    outline.add(animation, forKey: "path")
+  }
+  func finishOutline() {
+    // Keep the moving edge opaque right up to the physical cutout.
+    let model = rootView.model
+    if model.hoverOnly && model.mode == .closed && !model.musicPresent {
+      CATransaction.begin()
+      CATransaction.setDisableActions(true)
+      outline.opacity = 0.01
+      CATransaction.commit()
+    }
+  }
   private var region: NSTrackingArea?
   override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
   override func updateTrackingAreas() {
@@ -285,9 +401,12 @@ struct NotchTimer {
         || preferences.indicators != oldValue.indicators
         || preferences.hoverOnly != oldValue.hoverOnly
         || preferences.design.width != oldValue.design.width
+        || preferences.design.radius != oldValue.design.radius
         || preferences.design.showBattery != oldValue.design.showBattery
       {
-        refresh()
+        refresh(
+          forceOutline: preferences.design.radius != oldValue.design.radius
+            || preferences.hoverOnly != oldValue.hoverOnly)
       }
       if oldValue.showPlayer != preferences.showPlayer
         || oldValue.compactMusic != preferences.compactMusic
@@ -316,7 +435,7 @@ struct NotchTimer {
   private var observing = false
   private var observers: [(NotificationCenter, NSObjectProtocol)] = []
   private var hoverTask: Task<Void, Never>?
-  private var frameTask: Task<Void, Never>?
+  private var transitionID = 0
   private var toastTask: Task<Void, Never>?
   private var timerTask: Task<Void, Never>?
   private var reduceMotion: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
@@ -398,7 +517,7 @@ struct NotchTimer {
   }
   private func removePanel() {
     audio.stop()
-    frameTask?.cancel()
+    transitionID &+= 1
     toastTask?.cancel()
     hoverTask?.cancel()
     panel?.orderOut(nil)
@@ -411,7 +530,7 @@ struct NotchTimer {
     pinned = false
     notice = nil
   }
-  private func refresh() {
+  private func refresh(forceOutline: Bool = false) {
     guard observing else { return }
     let screens = NSScreen.screens.map {
       NotchGeometry($0, showIndicators: preferences.idleIndicators, design: preferences.design)
@@ -430,13 +549,14 @@ struct NotchTimer {
       return
     }
     if let panel, let host = panel.contentView as? NotchHost {
-      guard geometry != choice else { return }
+      guard geometry != choice || forceOutline else { return }
       // A width slider can update many times per second. Keep the current
       // window, active timer, pinned state and pending notifications.
-      frameTask?.cancel()
+      transitionID &+= 1
       geometry = choice
       host.rootView = NotchFace(model: self, geometry: choice, preview: false)
-      panel.setFrame(choice.frame(for: mode, playing: musicPresent), display: true)
+      panel.fit(choice.frame(for: mode, playing: musicPresent))
+      host.updateOutline()
       rescheduleHover()
       return
     }
@@ -444,13 +564,12 @@ struct NotchTimer {
     geometry = choice
     let window = NotchPanel(choice.closed)
     let host = NotchHost(rootView: NotchFace(model: self, geometry: choice, preview: false))
-    host.sizingOptions = []
     window.contentView = host
     window.entered = { [weak self] inside in self?.pointer(inside) }
     window.handleSettings = { [weak self] in self?.settings() }
     panel = window
     installClick()
-    window.setFrame(choice.closed, display: true)
+    window.fit(choice.closed)
     window.orderFrontRegardless()
     updatePlayback()
   }
@@ -477,32 +596,51 @@ struct NotchTimer {
       audio.stop()
     }
     guard active != musicPresent else { return }
-    guard mode == .closed, let panel, let geometry else {
+    guard mode == .closed, let geometry else {
       musicPresent = active
       return
     }
     // Playback changes must never open the full panel or take focus. Shrink
     // the actual event region as well, so adjacent menu items work at rest.
-    frameTask?.cancel()
     let next = geometry.frame(for: .closed, playing: active)
-    let animated = !reduceMotion && preferences.design.duration > 0
-    if next.width >= panel.frame.width { panel.setFrame(next, display: true) }
-    withAnimation(animated ? .easeOut(duration: 0.16) : nil) { musicPresent = active }
-    if panel.frame != next { panel.setFrame(next, display: true) }
+    transition(to: next, playback: true) {
+      musicPresent = active
+    }
     rescheduleHover()
+  }
+
+  // A transition only changes the outline inside the fixed canvas. Keep both
+  // endpoints visible until the mask settles, then release the unused menu area.
+  private func transition(to target: CGRect, playback: Bool = false, change: () -> Void) {
+    guard let panel, let host = panel.contentView as? NotchHost else { return }
+    transitionID &+= 1
+    let id = transitionID
+    let motion = NotchTransition(preferences.design, reduceMotion: reduceMotion, playback: playback)
+    let viewport = motion == nil ? target : panel.frame.union(target)
+    if panel.frame != viewport { panel.fit(viewport) }
+    withAnimation(motion.map { .easeOut(duration: $0.duration * 0.72) }, change)
+    host.updateOutline(motion) { [weak self, weak host] in
+      guard let self, self.transitionID == id, let geometry = self.geometry else { return }
+      host?.finishOutline()
+      let current = geometry.frame(for: self.mode, playing: self.musicPresent)
+      if self.panel?.frame != current {
+        self.panel?.fit(current)
+        if self.hoverOnly && self.pointerInside { self.rescheduleHover() }
+      }
+    }
   }
 
   private func installClick() {
     panel?.clicked = { [weak self] in
-      guard let self, !self.hoverOnly else { return }
+      guard let self, !self.hoverOnly, self.pointerInside else { return }
       self.pinned = self.preferences.pinOnClick
       self.show(.open)
     }
   }
   private var pointerInside: Bool {
-    guard let panel, let geometry else { return false }
-    // During collapse the outer window is still wide. Only the camera should reopen it.
-    let hit = mode == .closed ? geometry.frame(for: .closed, playing: musicPresent) : panel.frame
+    guard panel != nil, let geometry else { return false }
+    // Blank parts of the temporary viewport should never reopen the panel.
+    let hit = geometry.frame(for: mode, playing: musicPresent)
     return hit.union(hit.offsetBy(dx: 0, dy: 1)).contains(NSEvent.mouseLocation)
   }
   private func rescheduleHover() {
@@ -527,32 +665,21 @@ struct NotchTimer {
   private func show(_ state: NotchMode) {
     guard let panel, let geometry, mode != state else { return }
     hoverTask?.cancel()
-    frameTask?.cancel()
     if state != .toast {
       toastTask?.cancel()
       notice = nil
     }
     let frame = geometry.frame(for: state, playing: musicPresent)
-    let design = preferences.design
-    let duration = reduceMotion ? 0 : design.duration
-    let grows = duration == 0 || frame.height >= panel.frame.height
     if state == .open {
       panel.clicked = nil
       playback.resetPage()
     } else {
       installClick()
     }
-    if grows { panel.setFrame(frame, display: true) }
-    withAnimation(duration == 0 ? nil : design.animation) { mode = state }
-    updatePlayback()
-    if !grows {
-      frameTask = Task { [weak self] in
-        do { try await Task.sleep(for: .seconds(duration + 0.04)) } catch { return }
-        guard let self, self.mode == state else { return }
-        self.panel?.setFrame(frame, display: true)
-        if self.hoverOnly && self.pointerInside { self.rescheduleHover() }
-      }
+    transition(to: frame) {
+      mode = state
     }
+    updatePlayback()
   }
   func togglePin() {
     guard !hoverOnly else { return }
@@ -799,13 +926,24 @@ struct NotchAppPicker: View {
 
 // A shallow, concave shoulder joins the menu bar, with a continuous black
 // surface through the physical camera gap. Only the container changes size.
-private struct NotchEdge: Shape {
+struct NotchEdge: Shape {
+  var surface: CGRect
   var corner: CGFloat
-  var animatableData: CGFloat {
-    get { corner }
-    set { corner = newValue }
+  func layerPath(in bounds: CGRect) -> CGPath {
+    // SwiftUI draws downwards, AppKit's unflipped backing layer draws upwards.
+    path(in: bounds)
+      .applying(CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: bounds.height))
+      .cgPath
   }
-  func path(in r: CGRect) -> Path {
+  var animatableData: AnimatablePair<CGRect.AnimatableData, CGFloat> {
+    get { .init(surface.animatableData, corner) }
+    set {
+      surface.animatableData = newValue.first
+      corner = newValue.second
+    }
+  }
+  func path(in bounds: CGRect) -> Path {
+    let r = surface
     let lip: CGFloat = 9
     let radius = min(corner, r.height * 0.45)
     var p = Path()
@@ -820,7 +958,7 @@ private struct NotchEdge: Shape {
     p.addQuadCurve(to: .init(x: lip, y: r.height - radius), control: .init(x: lip, y: r.height))
     p.addLine(to: .init(x: lip, y: lip))
     p.addQuadCurve(to: .zero, control: .init(x: lip, y: 0))
-    return p
+    return p.offsetBy(dx: r.minX, dy: 0)
   }
 }
 
@@ -837,6 +975,7 @@ struct NotchFace: View {
   let preview: Bool
   var previewMode: NotchMode
   @ObservedObject private var player: NotchPlayback
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   init(
     model: NotchController, geometry: NotchGeometry, preview: Bool, previewMode: NotchMode = .open
   ) {
@@ -853,16 +992,37 @@ struct NotchFace: View {
   private var prefs: NotchPreferences { model.preferences }
   private var mode: NotchMode { preview ? previewMode : model.mode }
   private var compactMusic: Bool { mode == .closed && model.musicPresent }
-  private var shape: CGRect { geometry.frame(for: mode, playing: compactMusic) }
+  private var shape: CGRect { geometry.surface(for: mode, playing: compactMusic) }
+  private struct LayoutID: Hashable {
+    let mode: NotchMode
+    let compactMusic: Bool
+  }
+  private var contentFade: AnyTransition {
+    guard !reduceMotion, design.duration > 0 else { return .identity }
+    // Clear the previous clock and buttons before the new row is revealed.
+    // The wider layout needs room at both shoulders before its text appears.
+    let duration = mode == .closed ? min(0.20, design.duration) : design.duration
+    let delay = mode == .open ? 0.35 : 0.18
+    return .asymmetric(
+      insertion: .opacity.animation(.easeInOut(duration: duration * 0.56).delay(duration * delay)),
+      removal: .opacity.animation(.easeInOut(duration: duration * 0.28)))
+  }
   private func shows(_ module: NotchModule) -> Bool {
     design.left == module || design.right == module
   }
   var body: some View {
-    GeometryReader { bounds in
-      // The panel keeps its expanded bounds during the close animation.
-      // Keep one-sided layouts attached to the camera until the window shrinks.
-      let wide = bounds.size.width > shape.width + 1
-      face.offset(x: wide ? shape.midX - geometry.open.midX : 0)
+    Group {
+      if preview {
+        face.background(Color.black)
+          .clipShape(NotchEdge(surface: shape, corner: design.radius))
+      } else {
+        ZStack {
+          Color.black
+          face.id(LayoutID(mode: mode, compactMusic: compactMusic))
+            .transition(contentFade).zIndex(1)
+        }
+        .frame(width: geometry.open.width, height: geometry.open.height)
+      }
     }
     .allowsHitTesting(!preview)
     .accessibilityHidden(preview)
@@ -890,7 +1050,7 @@ struct NotchFace: View {
         .accessibilityIdentifier("notch.compact.player")
         .transition(.opacity)
       } else if mode == .closed && !geometry.indicators {
-        Color.black
+        Color.clear
       } else {
         HStack(spacing: 0) {
           stamp
@@ -945,18 +1105,12 @@ struct NotchFace: View {
       }
     }
     .frame(width: shape.width, height: shape.height, alignment: .top)
-    .background(Color.black)
-    .clipShape(NotchEdge(corner: design.radius))
-    // Leave the physical camera untouched. Retain hit testing in the cutout.
-    .opacity(
-      !preview && mode == .closed && !compactMusic && geometry.hasCutout && prefs.hoverOnly
-        ? 0.01 : 1
-    )
+    .offset(x: shape.midX - geometry.open.width / 2)
+    .frame(width: geometry.open.width, height: geometry.open.height, alignment: .top)
     .font(.system(size: 12, weight: .semibold, design: .rounded))
     .foregroundStyle(.white)
     .buttonStyle(NotchButtonStyle())
     .environment(\.colorScheme, .dark)
-    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
   }
 
   private var stamp: some View {

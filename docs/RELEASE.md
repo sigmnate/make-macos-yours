@@ -27,9 +27,9 @@ The initial build fetches the upstream MediaRemoteAdapter 0.9.1 source archive. 
 
 The updater check downloads the pinned Sparkle SDK if missing, verifies its SHA-256 and compiles both targets with the framework. The temporary app is discarded, without changing the local build or contacting a feed. The local app never checks for updates. The release configuration uses automatic checks and Sparkle's standard update UI.
 
-## Self-signed disk image for v1.0.0
+## Self-signed disk image for v1.0.1
 
-The [release](https://github.com/sigmnate/make-macos-yours/releases/tag/v1.0.0) uses build 45 from tag v1.0.0, signed with a local certificate. The image contains the app, an Applications shortcut and a hidden `.Notices` directory with licenses and the pinned adapter source. The image uses dmgbuild 1.6.5 with its bundled background. A new local key produces a different identity and checksum.
+The [release](https://github.com/sigmnate/make-macos-yours/releases/tag/v1.0.1) uses build 47 from tag v1.0.1, signed with a local certificate. The image contains the app, an Applications shortcut and a hidden `.Notices` directory with licenses and the pinned adapter source. The image uses dmgbuild 1.6.5 with its bundled background. A new local key produces a different identity and checksum.
 
 Keep the public image and SHA256SUMS paired with the matching tag. Verify signatures after copying from the mounted image. Avoid Finder metadata changes on signed bundles. Publish checksums and installation instructions that clearly explain the lack of Apple notarization. Never include signing keys or the local preview cask.
 

@@ -36,7 +36,7 @@ python3 - "$app" "$ext" <<'PY'
 import plistlib, sys, pathlib, os, urllib.parse, base64
 for i,root in enumerate(sys.argv[1:]):
     p=dict(CFBundleIdentifier='local.uebersicht.Power'+('.ChargeWidget' if i else ''),CFBundleName='ChargeWidget' if i else 'Make macOS Yours',
-    CFBundleDisplayName='Make macOS Yours',CFBundleVersion='45',CFBundleShortVersionString='1.0.0',
+    CFBundleDisplayName='Make macOS Yours',CFBundleVersion='47',CFBundleShortVersionString='1.0.1',
     CFBundleExecutable='ChargeWidget' if i else 'PowerHost', CFBundlePackageType='XPC!' if i else 'APPL',
     LSMinimumSystemVersion='14.0', CFBundleSupportedPlatforms=['MacOSX'],CFBundleDevelopmentRegion='en',CFBundleLocalizations=['en','ru'],CFBundleInfoDictionaryVersion='6.0')
     p['ATSApplicationFontsPath']='Fonts'
