@@ -22,7 +22,7 @@ func run(_ tool: String, _ args: [String]) throws {
   task.arguments = args
   try task.run()
   task.waitUntilExit()
-  guard task.terminationStatus == 0 else { throw UpdateError("Ошибка запуска команды \(tool)") }
+  guard task.terminationStatus == 0 else { throw UpdateError("Command failed: \(tool)") }
 }
 
 func verifiedVersion(_ url: URL) throws -> Int {
@@ -34,7 +34,7 @@ func verifiedVersion(_ url: URL) throws -> Int {
     info["CFBundleIdentifier"] as? String == identifier,
     info["CFBundleExecutable"] as? String == "PowerHost",
     let version = info["CFBundleVersion"] as? String, let number = Int(version)
-  else { throw UpdateError("Не удалось проверить пакет \(url.path).") }
+  else { throw UpdateError("Could not verify the bundle at \(url.path).") }
   try run("/bin/bash", [project.appendingPathComponent("signing.sh").path, "verify", url.path])
   return number
 }
@@ -81,13 +81,13 @@ func relocateLogin(from original: URL, to renamed: URL) throws {
   let updated = try PropertyListSerialization.data(
     fromPropertyList: job, format: format, options: 0)
   guard try Data(contentsOf: file) == originalData else {
-    throw UpdateError("Настройки автозапуска изменились во время обновления.")
+    throw UpdateError("Login settings changed during the update.")
   }
   try updated.write(to: file, options: .atomic)
 }
 
 func launch(at location: URL, background: Bool) throws {
-  guard instances().isEmpty else { throw UpdateError("Make macOS Yours уже запущено.") }
+  guard instances().isEmpty else { throw UpdateError("Make macOS Yours is already running.") }
   try run(
     "/usr/bin/open",
     background ? ["-g", location.path, "--args", "--studio-background"] : [location.path])
@@ -96,7 +96,7 @@ func launch(at location: URL, background: Bool) throws {
       let apps = instances()
       return apps.count == 1 && apps[0].bundleURL == location && apps[0].isFinishedLaunching
     })
-  else { throw UpdateError("Не удалось подтвердить запуск Make macOS Yours.") }
+  else { throw UpdateError("Could not confirm that Make macOS Yours started.") }
 }
 
 func update() throws {
@@ -106,17 +106,19 @@ func update() throws {
   let lock = open(
     dir.appendingPathComponent("update.lock").path, O_CREAT | O_RDWR | O_NOFOLLOW | O_CLOEXEC, 0o600
   )
-  guard lock >= 0 else { throw UpdateError("Недоступна папка Make macOS Yours.") }
+  guard lock >= 0 else { throw UpdateError("Cannot access the Make macOS Yours folder.") }
   defer { close(lock) }
   guard flock(lock, LOCK_EX | LOCK_NB) == 0 else {
-    throw UpdateError("Обновление уже выполняется.")
+    throw UpdateError("An update is already in progress.")
   }
 
   let original = fm.fileExists(atPath: destination.path) ? destination : previousName
   var installed = original
   let old = try verifiedVersion(original)
   let next = try verifiedVersion(source)
-  guard next > old else { throw UpdateError("Сборка \(next) не новее установленной \(old).") }
+  guard next > old else {
+    throw UpdateError("Build \(next) must be newer than the installed build \(old).")
+  }
   let staged = source.deletingLastPathComponent().appendingPathComponent(
     "Studio-\(old)-\(UUID().uuidString).bundle")
   try fm.copyItem(at: source, to: staged)
@@ -127,30 +129,30 @@ func update() throws {
     }
   }
   guard try verifiedVersion(staged) == next else {
-    throw UpdateError("Сборка изменилась при копировании.")
+    throw UpdateError("The build changed while it was being copied.")
   }
   let active = instances()
   guard active.count <= 1, active.allSatisfy({ $0.bundleURL == original }) else {
-    throw UpdateError("Открыта другая копия Make macOS Yours.")
+    throw UpdateError("A different copy of Make macOS Yours is running.")
   }
   let background = active.first?.activationPolicy != .regular || active.first?.isHidden == true
   if let app = active.first {
     // A normal quit lets the editor save changes or cancel the update.
     guard app.terminate(), waitFor({ app.isTerminated && instances().isEmpty }) else {
-      throw UpdateError("Make macOS Yours ещё работает. Обновление отложено.")
+      throw UpdateError("Make macOS Yours is still running. Update postponed.")
     }
   }
 
   func swap() throws {
-    guard instances().isEmpty else { throw UpdateError("Make macOS Yours запущено повторно.") }
+    guard instances().isEmpty else { throw UpdateError("Make macOS Yours was relaunched.") }
     guard renamex_np(staged.path, installed.path, UInt32(RENAME_SWAP)) == 0 else {
-      throw UpdateError("Ошибка замены приложения: \(String(cString: strerror(errno)))")
+      throw UpdateError("Could not replace the app: \(String(cString: strerror(errno)))")
     }
     hasBackup.toggle()
   }
   func move(to target: URL) throws {
     guard renamex_np(installed.path, target.path, UInt32(RENAME_EXCL)) == 0 else {
-      throw UpdateError("Не удалось переименовать приложение: \(String(cString: strerror(errno)))")
+      throw UpdateError("Could not rename the app: \(String(cString: strerror(errno)))")
     }
     installed = target
   }
@@ -162,7 +164,9 @@ func update() throws {
       try relocateLogin(from: original, to: destination)
       loginMigrated = true
     }
-    guard try verifiedVersion(destination) == next else { throw UpdateError("Версия изменилась.") }
+    guard try verifiedVersion(destination) == next else {
+      throw UpdateError("The installed build number changed unexpectedly.")
+    }
     if !active.isEmpty { try launch(at: installed, background: background) }
   } catch {
     if instances().isEmpty {
@@ -171,12 +175,13 @@ func update() throws {
       if loginMigrated { try relocateLogin(from: destination, to: original) }
       if !active.isEmpty { try launch(at: installed, background: background) }
     } else if hasBackup {
-      print("Копия до обновления: \(staged.path)")
+      print("Previous version saved to \(staged.path)")
     }
     throw error
   }
   print(
-    "Make macOS Yours обновлено со сборки \(old) до \(next). Предыдущая версия в \(staged.path)")
+    "Updated Make macOS Yours from build \(old) to \(next). Previous version saved to \(staged.path)"
+  )
 }
 
 do { try update() } catch {

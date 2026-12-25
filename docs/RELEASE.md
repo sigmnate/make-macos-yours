@@ -1,12 +1,12 @@
 # Release runbook
 
-The public beta ships as source. Anyone can build it locally. The distribution steps below are for maintainers preparing a signed binary. Keep credentials, release identities, local casks and generated files outside version control.
+Version 1 ships as source. Anyone can build it locally. The distribution steps below are for maintainers preparing a signed binary. Keep credentials, release identities, local casks and generated files outside version control.
 
 ## Verify the source
 
 1. Review the product name and marks against [Apple's trademark guidelines](https://www.apple.com/legal/intellectual-property/guidelinesfor3rdparties.html) before distributing a binary.
 2. Check the source inventory, [privacy notes](../PRIVACY.md), [third-party terms](../THIRD_PARTY_NOTICES.md), image provenance, bundled OFL files and [GPLv3 text](../LICENSE). Keep corresponding source, build instructions and license with each public release.
-3. Test in an interactive macOS session on Apple silicon. Use a clean account, a signed upgrade, a display with and without a cutout, light and dark appearances, reduced motion, two Spaces and a Bluetooth accessory. Check timers on sleep/wake and after a display reconnect. Review [the beta test record](QA.md).
+3. Test in an interactive macOS session on Apple silicon. Use a clean account, a signed upgrade, a display with and without a cutout, light and dark appearances, reduced motion, two Spaces and a Bluetooth accessory. Check timers on sleep/wake and after a display reconnect. Review [the test record](QA.md).
 4. The CI workflow is a template for a current Apple silicon macOS runner with a compatible SDK. It has no signing or publishing jobs. Confirm SDK and WindowServer availability on the selected runner. Check that the workflow executes on a fork before requiring it.
 5. Keep the legacy bundle IDs, scheme and local signing label for existing installs. For a public channel, review unique reverse-DNS IDs under the maintainer's control and plan migration explicitly before changing IDs. A Developer ID signature is a different signing identity. Test permissions again on that channel.
 

@@ -1,69 +1,78 @@
-# Make macOS Yours
+<p align="right"><strong>English</strong> &nbsp; / &nbsp; <a href="README.ru.md">Русский</a></p>
 
-[Русский](README.ru.md) · [Build](#build-a-local-copy) · [What's new](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Contributing](CONTRIBUTING.md)
+<p align="center"><img src="website/assets/yours.png" width="88" alt=""></p>
+<h1 align="center">Make macOS Yours</h1>
 
-Create desktop widgets, switch between windows and put a timer next to the camera on your Mac. One native Swift app, with a WidgetKit extension. Free and open source, with no ads or sign-in.
+<p align="center"><strong>Your Mac. Your rules.</strong><br>
+Design desktop widgets, switch windows with a swipe and turn your Mac’s notch into a music player.</p>
 
-**5.4.0 beta** · Apple silicon · English and Russian · GPL-3.0-only
+<p align="center"><a href="#build-from-source"><strong>Build v1.0.0</strong></a> &nbsp; · &nbsp; <a href="docs/guide.md">User guide</a> &nbsp; · &nbsp; <a href="PRIVACY.md">Privacy</a> &nbsp; · &nbsp; <a href="CHANGELOG.md">Release notes</a></p>
 
-This is a **source release**. [Build it on your Mac](#build-a-local-copy) using the macOS 27 SDK. The app targets macOS 14 and later. There is no prebuilt DMG for this beta.
+![Dynamic notch during music playback, with artwork and an animated five-band equalizer](docs/media/notch.gif)
 
-![The widget editor with sample batteries and typography controls](website/assets/widgets.png)
+**Free and open source.** One native Swift app for Apple silicon Macs. No accounts, ads, subscriptions or analytics.
 
-## Try it
+## A desktop that fits your day
 
-1. Build the app using the instructions below. Open it from Applications. Widget design and the notch timer work immediately.
-2. Press **⌘N** to start a widget. Choose a size, add layers and click **Add to Desktop**. Drag it to a guide, or hold Option while moving to bypass snapping.
-3. Hover over the camera cutout. Start a timer, pin the panel or use the playback controls. **⌘6** opens settings, including a virtual panel for screens without a cutout.
-4. Hold **⌥Tab** to switch apps on a fresh install. For **⌘Tab**, enable Accessibility and pick the shortcut under **Windows → Controls**. Screen Recording enables previews. Neither permission is required to open the editor.
+Put your next meeting, the weather and your AirPods battery level on the same desktop. Start with a template or press <kbd>⌘ N</kbd> to build a widget from individual layers. Change the type, corner radius and glass tint, then drag the widget into place. Hold <kbd>⌥</kbd> to move it without snapping.
 
-### Controls in the editor
+![Battery widget editor showing four charge rings, a row of themes and corner controls](website/assets/widgets.png)
 
-| Keys | Destination |
-| --- | --- |
-| ⌘1 / ⌘2 | Browse templates / manage desktop copies |
-| ⌘3 | Window switcher, effects, Dock and start at login |
-| ⌘4 / ⌘5 | Application launcher / custom trackpad gestures |
-| ⌘6 | Notch, timer, power alerts and hover delay |
-| ⌘, | Battery layout, colors and device indicators |
+**Add to Desktop** lets you place as many designs and copies as you like while the app runs. Prefer the macOS widget gallery? The WidgetKit extension includes built-in layouts and four custom slots.
 
-![Window switcher controls using example windows](website/assets/switcher.png)
+## Switch to the right window
 
-The desktop layer supports unlimited designs and copies while the app runs. WidgetKit supplies built-in layouts and four custom slots through the macOS widget gallery. Quit with ⌘Q to hide the app's desktop layer. System widgets remain, though some data needs the running app to refresh.
+Hold <kbd>⌥ Tab</kbd>, type part of a title or glide across windows with two fingers. Release the modifier to bring your choice forward. For <kbd>⌘ Tab</kbd>, enable Accessibility and choose the shortcut in **Windows → Controls**.
 
-## Build a local copy
+![Interactive demo cycling through sample window choices](docs/media/switcher.gif)
 
-Use an Apple silicon Mac with Command Line Tools, Swift, the macOS 27 SDK and Python 3. The deployment target is 14.0. Earlier runtime versions have not been fully tested. The first build downloads the pinned MediaRemoteAdapter source and verifies its SHA-256. Later builds can use the cached archive in `build/`. Run the following from the source root.
+**Trackpad** lets you record a gesture with three, four or five fingers. Assign it to Mission Control, a keyboard shortcut or an app. In **Apps**, choose how to open the launcher, then browse by category or type a name.
 
-~~~sh
+## A closer look
+
+| Window Switcher | Dynamic Notch |
+| :--- | :--- |
+| [![Switching styles and animation settings](website/assets/switcher.png)](website/assets/switcher.png) | [![Notch Studio showing a timer, media controls and six presets](website/assets/notch.png)](website/assets/notch.png) |
+| <kbd>⌘ 3</kbd> Preview nine transitions, tune haptics and choose what a second Dock click does. | <kbd>⌘ 6</kbd> Seek through a track, start a timer or pin app shortcuts. A virtual notch works on external displays. |
+
+The equalizer picks up colors from the album cover. Use a custom color or a two-color gradient in **Notch → Layout → Music**. To keep the camera cutout clear, enable **Only on hover** and disable **Music without hovering**.
+
+## Build from source
+
+**v1.0.0 is a source release.** There is no prebuilt DMG. Use an Apple silicon Mac with Swift, Python 3 and Xcode or Command Line Tools that include the **macOS 27 SDK**. The deployment target is macOS 14. See [tested configurations](docs/QA.md) for details.
+
+```sh
+git clone https://github.com/sigmnate/make-macos-yours.git
+cd make-macos-yours
 bash test.sh
 bash signing.sh setup
 bash build.sh
 open build
-~~~
+```
 
-The one-time setup adds a non-exportable signing key to your login keychain. Keep the same key for later builds. The script does not install a trusted root. Move **Make macOS Yours.app** to Applications before turning on launch at login. For a newer build signed with the same local key, run `swift Update.swift`. It verifies both bundles, asks the running app to quit and keeps the previous version in build/.
+Move **Make macOS Yours.app** to Applications and open it. The signing step creates a non-exportable key in your login keychain. Keep it for updates. The first build downloads the pinned MediaRemoteAdapter source and checks its SHA-256.
 
-No separate widget engine or notch app is needed. If another app owns the notch or the same keyboard shortcut, turn that feature off there first. AirPods percentages and charging states depend on what the Mac reports. Private trackpad interfaces may change between macOS releases.
+<details>
+<summary><strong>Permissions and updates</strong></summary>
 
-## Notch Studio
+You can design widgets and run a timer without granting additional permissions.
 
-![Notch Studio with its live preview and six presets](website/assets/notch.png)
+| Optional access | What it enables |
+| --- | --- |
+| Accessibility | Individual windows, ⌘Tab, Dock interaction and system shortcuts |
+| Screen & System Audio Recording | Window previews, some transitions and the live equalizer |
+| Calendars and Reminders | Upcoming events and tasks in the widgets you choose |
 
-**Music without hovering** shows a small cover to the left of the camera and a five-band audio meter to its right. Pause to return to your idle layout. The live meter needs Screen & System Audio Recording permission. It processes the selected app’s sound through ScreenCaptureKit without saving audio. A browser may supply sound from several tabs. Without access or an audio source, the meter shows a stationary waveform. You can turn off this option under **⌘6 → Layout → Music** and keep the expanded player.
+The audio meter processes sound locally without saving it. Browsers can supply audio from multiple tabs. Artwork, seeking and accessory readings depend on what the source reports.
 
-**Equalizer color** follows the cover by default. In **⌘6 → Layout → Music**, select Artwork, Notch tint or Custom. Turn on Gradient to blend two colors. Use the system color picker, HEX values or the colors of the current cover. Custom colors stay in your profile when you switch modes.
+To update a local installation, build a newer version with the same key and run `swift Update.swift`. It checks both signatures and keeps the previous version in `build/`. [Build and release guide](docs/RELEASE.md).
 
-**Show Now Playing** is on by default. Hover while listening to see artwork, title and artist. Click or drag the timeline to seek. Switch to your modules with the split rectangle, then back with the music note. The active app or browser page controls which details and commands macOS provides. A live broadcast may have no seek bar.
+</details>
 
-Choose **Notch → Layout → Only on hover** to keep the camera cutout unchanged when idle. Turn off **Music without hovering** to hide playback indicators too. Press **⌘6** to place a timer, media controls, clock, battery or app shortcuts on each side of the notch. Selecting the module already on the other side swaps the pair. Use the six styles as starting points, then edit the color, font, radius, width, motion, delays and alerts. Settings apply immediately. Undo with ⌘Z. The back arrow returns to your previous workspace, including an unfinished widget.
+## Try the demo or contribute
 
-Save named profiles and use the menu in **My Profiles** to rename, update, export or remove them. Imported JSON adds a profile without switching the active panel. The three local app choices stay on your Mac.
+Open `website/index.html` locally to try the interactive demo with sample data. The animations above use demo content. Found a bug? [Open an issue](https://github.com/sigmnate/make-macos-yours/issues/new/choose) or read the [contributing guide](CONTRIBUTING.md).
 
-## Explore and contribute
-
-After downloading the source, open `website/index.html` in your browser to try the demo with sample data. From a Git clone, run `bash scripts/preview.sh` after building to prepare a self-contained website with local downloads. See [the release guide](docs/RELEASE.md) for details.
-
-The code is licensed under [GNU GPL version 3 only](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for the bundled fonts and optional components.
+[GPL-3.0-only](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Русская версия](README.ru.md)
 
 Make macOS Yours is an independent project. macOS is a trademark of Apple Inc.

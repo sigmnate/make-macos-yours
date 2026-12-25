@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
   static let items: [SwitchItem] = [
     ("Finder", studioText("Проекты", "Projects"), "/System/Library/CoreServices/Finder.app"),
     (
-      studioText("Фото", "Photo"), studioText("Побережье", "Coast"),
+      studioText("Фото", "Photos"), studioText("Побережье", "Coast"),
       "/System/Applications/Photos.app"
     ),
     (

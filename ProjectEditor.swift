@@ -139,7 +139,7 @@ struct ProjectEditor: View {
       }.fixedSize()
     }.padding(.horizontal, 17).frame(height: 48)
   }
-  private static let presets: [DesignFile] = ["Prism", "Quartz"].compactMap { name in
+  static let presets: [DesignFile] = ["Prism", "Quartz"].compactMap { name in
     guard let url = Bundle.main.url(forResource: name, withExtension: "json") else {
       NSLog("Studio: missing preset %@", name)
       return nil

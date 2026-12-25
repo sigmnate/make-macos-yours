@@ -3,8 +3,17 @@
 
   @MainActor enum LanguageChecks {
     static func run() throws {
+      precondition(studioPrefersRussian(["ru-RU", "en"]))
+      precondition(studioPrefersRussian(["ru"]))
+      precondition(!studioPrefersRussian(["de-DE", "ru", "en"]))
+      precondition(!studioPrefersRussian(["en-GB", "ru-RU"]))
+      precondition(!studioPrefersRussian([]))
       precondition(studioText("Русский", "English") == "English")
-      let labels = [
+      precondition(ProjectEditor.presets.map(\.name) == ["Prism", "Quartz"])
+      let january = StudioDate.string(
+        Date(timeIntervalSince1970: 0), format: "MMMM", zone: TimeZone(secondsFromGMT: 0)!)
+      precondition(january == "January")
+      let labels: [[String]] = [
         CardSize.allCases.map(\.label), Slot.allCases.map(\.name), PieceKind.allCases.map(\.label),
         Panel.allCases.map(\.localizedLabel), GalleryCategory.allCases.map(\.localizedLabel),
         Theme.builtIn.map(\.title), SwitchKey.allCases.map(\.localizedLabel),
@@ -16,7 +25,10 @@
         GestureTarget.allCases.map(\.localizedLabel),
         SwitchGestureTrigger.allCases.map(\.localizedLabel),
         TrackpadPulse.allCases.map(\.localizedLabel),
-        LauncherBinding.allCases.map(\.localizedLabel),
+        LauncherBinding.allCases.map(\.localizedLabel), AppCatalog.categories,
+        PowerItem.sample.map(\.title), NotchModule.allCases.map(\.title),
+        NotchMotion.allCases.map(\.title), NotchTypeface.allCases.map(\.title),
+        NotchDesign.presets.map { $0.name },
       ]
       for group in labels {
         for text in group {
@@ -34,6 +46,18 @@
       // Decode a profile value that predates English UI, then keep its on-disk spelling.
       let decoder = JSONDecoder()
       let encoder = JSONEncoder()
+      // A shortcut recorded on a Russian Mac uses the current key name without
+      // rewriting the stored Russian label or transliterating typed characters.
+      let chord = Data(#"{"code":49,"modifiers":1048576,"label":"Пробел"}"#.utf8)
+      let shortcut = try decoder.decode(GestureShortcut.self, from: chord)
+      precondition(shortcut.valid && shortcut.title == "⌘Space")
+      let saved = try JSONSerialization.jsonObject(with: encoder.encode(shortcut)) as? [String: Any]
+      precondition(saved?["label"] as? String == "Пробел")
+      let letter = Data(#"{"code":40,"modifiers":1048576,"label":"Л"}"#.utf8)
+      let recorded = try decoder.decode(GestureShortcut.self, from: letter)
+      precondition(recorded.title == "⌘Л")
+      print("PASS primary language, English presets and localized recorded shortcuts")
+
       let legacy = Data(#""Показать рабочий стол""#.utf8)
       let gesture = try decoder.decode(GestureTarget.self, from: legacy)
       precondition(gesture == .desktop && gesture.localizedLabel == "Show Desktop")

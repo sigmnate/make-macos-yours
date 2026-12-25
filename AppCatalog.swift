@@ -187,12 +187,7 @@ enum ApplicationIndex {
       let english = name("en")
       if let russian { names.append(russian) }
       if let english { names.append(english) }
-      let language = Locale.preferredLanguages.first ?? "ru"
-      if language.hasPrefix("ru") {
-        title = russian ?? fallback
-      } else if language.hasPrefix("en") {
-        title = english ?? fallback
-      }
+      title = studioText(russian ?? fallback, english ?? fallback)
     } else {
       title = keys.compactMap { bundle.localizedInfoDictionary?[$0] as? String }.first ?? fallback
     }

@@ -10,14 +10,14 @@ identity() {
   matches=$(/usr/bin/security find-identity -p codesigning "$keychain" |
     awk -F'"' -v label="$name" '$2 == label {print $1}' | awk '{print $2}' | sort -u)
   [[ "$matches" =~ ^[A-Fa-f0-9]{40}$ ]] ||
-    die "Нужна одна подпись «$name» в связке входа. Проверьте связку ключей. Временная подпись отключена."
+    die "Expected exactly one '$name' signing identity in your login keychain. Run bash signing.sh setup if it is missing."
   printf '%s\n' "$matches"
 }
 create_identity() {
-  [[ -f "$keychain" ]] || die "Не найдена связка ключей входа."
+  [[ -f "$keychain" ]] || die "Login keychain not found."
   if /usr/bin/security find-certificate -c "$name" "$keychain" >/dev/null 2>&1; then
     identity >/dev/null
-    echo "Постоянная подпись Make macOS Yours уже настроена."
+    echo "Local signing for Make macOS Yours is already set up."
     return
   fi
   umask 077
@@ -48,7 +48,7 @@ verify_bundle() {
   expected="identifier \"$bundle_id\" and certificate leaf = H\"$fingerprint\""
   /usr/bin/codesign --verify --strict --deep -R="$expected" "$path"
   actual=$(/usr/bin/codesign -d -r- "$path" 2>&1 | sed -n 's/^designated => //p')
-  [[ "$actual" == "$expected" ]] || die "Изменилось правило подписи $bundle_id. Обновление отменено."
+  [[ "$actual" == "$expected" ]] || die "Signing requirement changed for $bundle_id. Update canceled."
 }
 case "${1:-}" in
   setup) create_identity ;;

@@ -36,7 +36,7 @@ python3 - "$app" "$ext" <<'PY'
 import plistlib, sys, pathlib, os, urllib.parse, base64
 for i,root in enumerate(sys.argv[1:]):
     p=dict(CFBundleIdentifier='local.uebersicht.Power'+('.ChargeWidget' if i else ''),CFBundleName='ChargeWidget' if i else 'Make macOS Yours',
-    CFBundleDisplayName='Make macOS Yours',CFBundleVersion='44',CFBundleShortVersionString='5.4.0',
+    CFBundleDisplayName='Make macOS Yours',CFBundleVersion='45',CFBundleShortVersionString='1.0.0',
     CFBundleExecutable='ChargeWidget' if i else 'PowerHost', CFBundlePackageType='XPC!' if i else 'APPL',
     LSMinimumSystemVersion='14.0', CFBundleSupportedPlatforms=['MacOSX'],CFBundleDevelopmentRegion='en',CFBundleLocalizations=['en','ru'],CFBundleInfoDictionaryVersion='6.0')
     p['ATSApplicationFontsPath']='Fonts'
@@ -96,7 +96,7 @@ src = sys.argv[1]
 dst = "build/Make macOS Yours.app"
 if os.path.lexists(dst):
     if os.path.islink(dst) or not os.path.isdir(dst):
-        raise SystemExit("Некорректный путь выходного пакета.")
+        raise SystemExit("Invalid output path for the app bundle.")
     if ctypes.CDLL(None, use_errno=True).renamex_np(os.fsencode(src), os.fsencode(dst), 2):
         raise OSError(ctypes.get_errno(), "RENAME_SWAP")
 else:

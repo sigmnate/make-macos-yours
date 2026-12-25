@@ -51,8 +51,11 @@ struct GestureShortcut: Codable, Hashable {
   }
   var title: String {
     let flags = NSEvent.ModifierFlags(rawValue: modifiers)
+    // Old shortcuts store the key label in the language used while recording.
+    // Resolve Space for display only, preserving the recorded key and keyboard layout.
+    let key = code == UInt16(kVK_Space) ? (Self.labels[code] ?? label) : label
     return (flags.contains(.control) ? "⌃" : "") + (flags.contains(.option) ? "⌥" : "")
-      + (flags.contains(.shift) ? "⇧" : "") + (flags.contains(.command) ? "⌘" : "") + label
+      + (flags.contains(.shift) ? "⇧" : "") + (flags.contains(.command) ? "⌘" : "") + key
   }
 }
 
