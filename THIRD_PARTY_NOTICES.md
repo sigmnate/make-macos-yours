@@ -1,0 +1,11 @@
+# Third-party notices
+
+The project code is licensed under [GPL-3.0-only](LICENSE). The application icon, demo layouts and site materials are part of this project. Third-party components retain their own terms.
+
+- **Fonts.** The 46 bundled typefaces have a separate SIL Open Font License and copyright notice alongside each font in [Fonts](Fonts/SOURCES.md). Manrope and its notice are also in the website assets. Fonts are registered for this app, without system-wide installation.
+- **MediaRemoteAdapter 0.9.1.** The expanded notch uses [MediaRemoteAdapter](https://github.com/ungive/mediaremote-adapter/tree/v0.9.1) by Jonas van den Berg and contributors under the BSD 3-Clause License. The build verifies the source archive, compiles the local framework and includes the upstream helper and full license in Resources as MEDIAREMOTE-LICENSE.txt. The adapter uses the private macOS MediaRemote framework. A future macOS update may affect this optional feature.
+- **Sparkle 2.11.1.** Optional release builds use the [official update framework](https://github.com/sparkle-project/Sparkle/releases/tag/2.11.1). The release builder verifies the pinned download and places the complete upstream license, including third-party notices, in the app's Resources directory as SPARKLE-LICENSE.txt. The local build ships without Sparkle.
+- **Weather.** Forecasts come from [Open-Meteo](https://open-meteo.com/). Place data comes from [GeoNames](https://www.geonames.org/). Weather data and names are displayed with formatting, unit conversions and localized condition labels under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Review API usage terms before providing a hosted service or changing the distribution model.
+- **Platform.** Apple, Mac, MacBook, AirPods, Finder and macOS are trademarks of Apple Inc. System symbols, app icons, backgrounds and sounds are resolved on the Mac when available. Product screenshots use example data. This independent project has no affiliation with or endorsement from Apple.
+
+The notch is implemented in Notch.swift. Neither another notch app nor its source, media or settings are bundled. Legacy identifiers exist for compatibility with earlier local builds.

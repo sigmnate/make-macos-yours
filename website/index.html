@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="A free, open-source widget studio, window switcher and interactive notch for Apple silicon Macs.">
+  <title>Make macOS Yours</title>
+  <link rel="icon" href="assets/yours.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#home"><img src="assets/yours.png" width="42" height="42" alt="">Make macOS Yours</a>
+    <nav>
+      <a href="#inside" data-ru="Возможности">Features</a>
+      <a href="#install" data-ru="Установка">Install</a>
+      <button id="lang" aria-label="Русский">RU</button>
+      <a href="#install" class="primary" data-ru="Скачать">Download</a>
+    </nav>
+  </header>
+  <main id="home">
+    <h1>Make macOS <em>Yours.</em></h1>
+    <p class="subtitle" data-ru="Собери свой виджет, настрой ⌘Tab и оживи чёлку.">Build your own widgets. Tune ⌘Tab. Bring the notch to life.</p>
+    <div id="modes" role="group" aria-label="Demo">
+      <button data-mode="notch" aria-pressed="true" data-ru="Чёлка">Notch</button>
+      <button data-mode="switcher" aria-pressed="false" data-ru="Окна">Switcher</button>
+      <button data-mode="widgets" aria-pressed="false" data-ru="Виджеты">Widgets</button>
+    </div>
+    <section id="demo" data-mode="notch" class="scene" aria-label="Interactive desktop">
+      <div class="silk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="menubar"><b>Finder</b><span data-ru="Файл">File</span><span data-ru="Правка">Edit</span><time></time></div>
+      <div id="island" class="expanded">
+        <button id="open" aria-expanded="true"><span class="clock"></span><span>78%</span></button>
+        <div id="tray">
+          <button id="run" aria-label="Start timer">▶︎</button>
+          <div><span data-ru="Таймер">Focus timer</span><strong id="duration">25:00</strong></div>
+          <button id="reset" data-ru="Сброс">Reset</button>
+        </div>
+      </div>
+      <div id="cards">
+        <button class="glass date" data-cycle>
+          <span class="today"></span><b class="clock"></b>
+        </button>
+        <button class="glass forecast" data-cycle>
+          <span data-ru="Лиссабон">Lisbon</span><b>24°</b><small data-ru="Ясно">Clear skies</small>
+        </button>
+        <button class="glass power" data-cycle><b>78%</b></button>
+      </div>
+      <div id="switch">
+        <button aria-pressed="true"><div class="notes"><b data-ru="На выходные">Weekend plans</b><span data-ru="○  Заехать за кофе">○  Pick up coffee</span><span data-ru="○  Найти тропу к морю">○  Walk to the coast</span></div><span data-ru="Заметки">Notes</span></button>
+        <button aria-pressed="false"><div class="calendar"><b class="month"></b><strong class="day"></strong></div><span data-ru="Календарь">Calendar</span></button>
+        <button aria-pressed="false"><div class="weather"><b data-ru="Лиссабон">Lisbon</b><strong>24°</strong></div><span data-ru="Погода">Weather</span></button>
+      </div>
+      <div id="tools">
+        <button id="collapse" data-ru="Свернуть чёлку">Collapse notch</button>
+        <button id="next" data-ru="Следующее окно  →">Next window  →</button>
+        <button id="theme" data-ru="Сменить стиль">Change style</button>
+      </div>
+    </section>
+    <section id="inside">
+      <h2 data-ru="Внутри приложения">Inside the app</h2>
+      <div class="feature">
+        <article><p>⌘6</p><h3 data-ru="Собери свою чёлку">Design your notch</h3>
+          <p data-ru="Поставь таймер слева, а справа добавь любимые приложения. Подбери цвет, шрифт и анимацию. Сохрани отдельные профили для работы и отдыха.">Put a timer on the left and favorite apps on the right. Pick a typeface, color and animation. Save separate profiles for work and downtime.</p></article>
+        <img src="assets/notch.png" alt="Notch settings" width="1240" height="800" loading="lazy">
+      </div>
+      <div class="feature">
+        <article><p>⌘3</p><h3 data-ru="Переключайся между окнами">Switch by window</h3>
+          <p data-ru="Удерживай ⌘, чтобы выбрать окно с клавиатуры или трекпада. Отпусти, и оно выйдет на передний план. Настрой жесты и эффект появления или отключи анимацию.">Hold ⌘ and choose a window with the keyboard or trackpad. Release to bring it forward. Set your own gestures, pick a transition or turn motion off.</p></article>
+        <img src="assets/switcher.png" alt="Window switcher settings" width="1240" height="800" loading="lazy">
+      </div>
+      <div class="feature">
+        <article><p>⌘N</p><h3 data-ru="Собери свой рабочий стол">Design your desktop</h3>
+          <p data-ru="Объедини часы, заряд и события в одном виджете. Настрой шрифты, скругления и прозрачность. Размести сколько угодно копий и выровняй по сетке.">Combine clocks, batteries and events in one widget. Tune the type, corners and glass. Place as many copies as you like and snap them into alignment.</p></article>
+        <img src="assets/widgets.png" alt="Widget editor" width="1240" height="800" loading="lazy">
+      </div>
+    </section>
+    <section id="install">
+      <h2 data-ru="Попробуй на своём Mac">Try it on your Mac</h2>
+      <p>5.4.0 beta &nbsp; · &nbsp; Apple silicon &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; GPLv3</p>
+      <div id="links">
+        <a class="primary" href="../README.md" data-ru="Сборка">Build instructions</a>
+        <a href="../" data-ru="Исходный код">Source code</a>
+      </div>
+      <p class="fine" id="notice" data-ru="Локальная сборка для этого Mac. Подписана локально, без нотариального заверения Apple. На другом Mac собери из исходников по инструкции README.">Local build for this Mac, signed locally without Apple notarization. On another Mac, use the build steps in the source README.</p>
+    </section>
+  </main>
+  <footer><span>Make macOS Yours</span><span data-ru="Бесплатно. Без рекламы и аналитики.">Free. No ads or analytics.</span></footer>
+</body>
+</html>

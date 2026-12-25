@@ -1,0 +1,34 @@
+name: macOS checks
+on:
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Select a toolchain with the macOS 27 SDK or later
+        shell: bash
+        run: |
+          for dev in "$(xcode-select -p)" /Applications/Xcode*.app/Contents/Developer; do
+            [[ -d "$dev" ]] || continue
+            sdk=$(DEVELOPER_DIR="$dev" xcrun --sdk macosx --show-sdk-version 2>/dev/null) || continue
+            if [[ "${sdk%%.*}" -ge 27 ]]; then
+              export DEVELOPER_DIR="$dev"
+              echo "DEVELOPER_DIR=$dev" >> "$GITHUB_ENV"
+              swiftc --version
+              xcrun --sdk macosx --show-sdk-version
+              exit 0
+            fi
+          done
+          echo "::error::This runner needs Xcode with the macOS 27 SDK or later."
+          exit 1
+      - name: Check models, UI and localization
+        run: bash test.sh
+      - name: Compile the host and extension without a release identity
+        run: MMY_BUILD=check-updater bash build.sh

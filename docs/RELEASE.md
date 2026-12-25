@@ -1,0 +1,42 @@
+# Release runbook
+
+The public beta ships as source. Anyone can build it locally. The distribution steps below are for maintainers preparing a signed binary. Keep credentials, release identities, local casks and generated files outside version control.
+
+## Verify the source
+
+1. Review the product name and marks against [Apple's trademark guidelines](https://www.apple.com/legal/intellectual-property/guidelinesfor3rdparties.html) before distributing a binary.
+2. Check the source inventory, [privacy notes](../PRIVACY.md), [third-party terms](../THIRD_PARTY_NOTICES.md), image provenance, bundled OFL files and [GPLv3 text](../LICENSE). Keep corresponding source, build instructions and license with each public release.
+3. Test in an interactive macOS session on Apple silicon. Use a clean account, a signed upgrade, a display with and without a cutout, light and dark appearances, reduced motion, two Spaces and a Bluetooth accessory. Check timers on sleep/wake and after a display reconnect. Review [the beta test record](QA.md).
+4. The CI workflow is a template for a current Apple silicon macOS runner with a compatible SDK. It has no signing or publishing jobs. Confirm SDK and WindowServer availability on the selected runner. Check that the workflow executes on a fork before requiring it.
+5. Keep the legacy bundle IDs, scheme and local signing label for existing installs. For a public channel, review unique reverse-DNS IDs under the maintainer's control and plan migration explicitly before changing IDs. A Developer ID signature is a different signing identity. Test permissions again on that channel.
+
+## Local build and preview
+
+~~~sh
+bash test.sh
+bash signing.sh setup
+bash build.sh
+bash scripts/preview.sh
+open build/preview/site/index.html
+MMY_BUILD=check-updater bash build.sh
+~~~
+
+The preview uses the Git index for its source ZIP. Stage the reviewed files first. A checkout without Git can supply an existing corresponding source ZIP as the second argument after the output directory. The local DMG includes an Applications shortcut. Its signature belongs to the local keychain and has no notarization ticket. Keep this build on the originating Mac. The local cask contains absolute file URLs and must stay private.
+
+The initial build fetches the upstream MediaRemoteAdapter 0.9.1 source archive. The script checks the pinned SHA-256 before extracting and building. To build offline, supply the same archive in build/mediaremote-adapter-0.9.1.tar.gz. Verify the nested framework signature and the bundled BSD notice before distribution. Recheck Now Playing on each macOS release because the adapter uses a private framework.
+
+The updater check downloads the pinned Sparkle SDK if missing, verifies its SHA-256 and compiles both targets with the framework. The temporary app is discarded, without changing the local build or contacting a feed. The local app never checks for updates. The release configuration uses automatic checks and Sparkle's standard update UI.
+
+## Future binary releases
+
+Only proceed after explicit release approval and a naming decision. The following steps involve Apple services, GitHub or a public web host.
+
+- Obtain a Developer ID Application identity and a separate notarytool keychain profile. Follow [Apple notarization guidance](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution).
+- Prepare a dedicated signing environment. Run `bash scripts/sparkle.sh` and use `build/Sparkle/bin/generate_keys` once per update channel. Keep the private update key in the keychain and a secure backup. Review [Sparkle's distribution instructions](https://sparkle-project.org/documentation/). No private key belongs in a Git checkout.
+- Set `DEVELOPER_ID` to the exact certificate name, `NOTARY_PROFILE` to the notarytool profile, `GITHUB_REPOSITORY` to owner/repository, `MMY_PUBLIC_ED_KEY` to the public Sparkle key and `MMY_FEED_URL` to the stable HTTPS address for appcast.xml.
+- Increase both version fields in build.sh. Tag the reviewed source with v followed by CFBundleShortVersionString. Build from a clean working tree. Run `bash scripts/release.sh --submit-to-apple` only when submitting to Apple is intended. It signs nested components, signs the image, submits it, staples the ticket and generates an appcast and a cask under build/releases/. It does not push anything.
+- Validate on a second Mac using Gatekeeper, the WidgetKit extension, launch at login, the two permission rows and a signed upgrade. Check the Sparkle item signature and exact HTTPS enclosure URL before serving the feed. The helper generates a single-version feed. Preserve older feeds and archives separately if older OS versions need them.
+- Attach the stapled DMG, checksums and matching source archive to the reviewed tag. Use `git archive --format=zip --prefix=Make-macOS-Yours/ HEAD` with output redirected to a ZIP. Distribute the complete corresponding source alongside the app. Host the feed at the configured URL only after the matching release is downloadable.
+- Test the generated release cask in a private tap with `brew audit --cask` and a clean install and uninstall. Publish Casks/make-macos-yours.rb to an approved homebrew-tap repo. The future command would be `brew install --cask OWNER/tap/make-macos-yours`. No public tap exists in this checkout.
+- Replace the two links under #links with the real release and source URLs. Replace both languages of the local build notice. Check the static site over HTTPS, then publish just the approved site. Never deploy build/preview or the private file URL cask.
+- After GitHub Sponsors enrollment, replace the commented example with an approved account and save it as .github/FUNDING.yml. Keep contributions optional.
