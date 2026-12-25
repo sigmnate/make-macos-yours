@@ -25,11 +25,21 @@ The preview uses the Git index for its source ZIP. Stage the reviewed files firs
 
 The initial build fetches the upstream MediaRemoteAdapter 0.9.1 source archive. The script checks the pinned SHA-256 before extracting and building. To build offline, supply the same archive in build/mediaremote-adapter-0.9.1.tar.gz. Verify the nested framework signature and the bundled BSD notice before distribution. Recheck Now Playing on each macOS release because the adapter uses a private framework.
 
-The updater check downloads the pinned Sparkle SDK if missing, verifies its SHA-256 and compiles both targets with the framework. The temporary app is discarded, without changing the local build or contacting a feed. The local app never checks for updates. The release configuration uses automatic checks and Sparkle's standard update UI.
+The optional `check-updater` build verifies the pinned Sparkle SDK and compiles the Developer ID configuration. It discards the temporary app without changing the local build or contacting a feed. Only the Sparkle updater is enabled in that configuration.
 
-## Self-signed disk image for v1.0.1
+## GitHub updates for self-signed builds
 
-The [release](https://github.com/sigmnate/make-macos-yours/releases/tag/v1.0.1) uses build 47 from tag v1.0.1, signed with a local certificate. The image contains the app, an Applications shortcut and a hidden `.Notices` directory with licenses and the pinned adapter source. The image uses dmgbuild 1.6.5 with its bundled background. A new local key produces a different identity and checksum.
+Starting with 1.1.0 the default build checks the latest stable release of `sigmnate/make-macos-yours`. Older versions need one manual upgrade. For each new update:
+
+1. Increment both the three-part version and integer build number for the app and widget. Keep their existing bundle identifiers, designated requirements and signing certificate. A build signed with a different key cannot update this installation.
+2. Attach exactly one `Make-macOS-Yours-X.Y.Z-arm64.dmg` to the matching `vX.Y.Z` release. Keep the image under 256 MiB. Verify that the GitHub API reports the asset as uploaded with its full size and a matching SHA-256 digest. Publish the matching source and checksums. Drafts and prereleases are excluded.
+3. Verify the update from an earlier supported build in a writable Applications folder. Check **Updates…**, cancel a download, cancel a restart with an unsaved project, then finish the update. Confirm relaunch at the same path and recheck projects, login preferences, Accessibility and Screen Recording.
+
+The installer verifies signatures before copying, after staging and when replacing the app. It keeps the previous bundle through relaunch and swaps it back if launch fails and the new app is no longer running. A source build signed with a personal key can be updated with `swift Update.swift` after rebuilding with that key.
+
+## Self-signed disk image for v1.1.0
+
+The [release](https://github.com/sigmnate/make-macos-yours/releases/tag/v1.1.0) uses build 48 from tag v1.1.0, signed with a local certificate. The image contains the app, an Applications shortcut and a hidden `.Notices` directory with licenses and the pinned adapter source. The image uses dmgbuild 1.6.5 with its bundled background. A new local key produces a different identity and checksum.
 
 Keep the public image and SHA256SUMS paired with the matching tag. Verify signatures after copying from the mounted image. Avoid Finder metadata changes on signed bundles. Publish checksums and installation instructions that clearly explain the lack of Apple notarization. Never include signing keys or the local preview cask.
 

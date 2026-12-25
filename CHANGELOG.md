@@ -1,5 +1,15 @@
 # Make macOS Yours
 
+## v1.1.0 · One-click updates
+
+[Download the DMG](https://github.com/sigmnate/make-macos-yours/releases/download/v1.1.0/Make-macOS-Yours-1.1.0-arm64.dmg) · [Install](README.md#install) · [Установка](README.ru.md#установка) · [SHA-256](https://github.com/sigmnate/make-macos-yours/releases/download/v1.1.0/SHA256SUMS)
+
+- Install v1.1.0 manually if you use v1.0.0 or v1.0.1. Future updates appear in the gallery. Click **Update** to download, verify and restart.
+- The app checks GitHub at launch and every six hours. Open **Make macOS Yours → Updates…** to check now or turn off automatic checks.
+- The installer verifies the DMG checksum and the app and widget signatures. You can save an open draft or cancel the restart. Your projects and settings stay in place.
+
+**Обновления в один клик.** С версий 1.0.0 и 1.0.1 перейди на 1.1.0 вручную. Дальше достаточно нажать **«Обновить»** в галерее. Студия проверит загрузку и подписи, предложит сохранить открытый черновик и перезапустится. Отключить автопроверку или проверить версию вручную можно в меню **Make macOS Yours → Обновления…**.
+
 ## v1.0.1 · Smoother Dynamic Notch
 
 [Download the DMG](https://github.com/sigmnate/make-macos-yours/releases/download/v1.0.1/Make-macOS-Yours-1.0.1-arm64.dmg) · [Install](README.md#install) · [Установка](README.ru.md#установка) · [SHA-256](https://github.com/sigmnate/make-macos-yours/releases/download/v1.0.1/SHA256SUMS)

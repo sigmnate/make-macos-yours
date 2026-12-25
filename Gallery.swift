@@ -41,6 +41,9 @@ struct WorkspaceView: View {
             }
             .buttonStyle(.borderless).help(studioText("Как добавить на стол", "How to add widgets"))
           }
+          #if !SPARKLE
+            UpdateTools(gallery: composer.page == .library)
+          #endif
         }.frame(height: 56)
       }.frame(height: 56).padding(.horizontal, 18)
       Divider()

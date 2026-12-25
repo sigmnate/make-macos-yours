@@ -6,8 +6,8 @@
 <p align="center"><strong>Твой Mac. Твои правила.</strong><br>
 Создавай виджеты, переключай окна свайпом и управляй музыкой прямо из чёлки Mac.</p>
 
-<p align="center"><a href="https://github.com/sigmnate/make-macos-yours/releases/download/v1.0.1/Make-macOS-Yours-1.0.1-arm64.dmg"><img src="docs/install/download-ru.svg" width="238" height="48" alt="Скачать DMG"></a><br>
-<sub>v1.0.1 для Apple silicon · macOS 14+ · Локальная подпись, без заверения Apple</sub></p>
+<p align="center"><a href="https://github.com/sigmnate/make-macos-yours/releases/download/v1.1.0/Make-macOS-Yours-1.1.0-arm64.dmg"><img src="docs/install/download-ru.svg" width="238" height="48" alt="Скачать DMG"></a><br>
+<sub>v1.1.0 для Apple silicon · macOS 14+ · Локальная подпись, без заверения Apple</sub></p>
 
 <p align="center"><a href="#установка"><strong>Установка</strong></a> &nbsp; · &nbsp; <a href="docs/guide.ru.md">Руководство</a> &nbsp; · &nbsp; <a href="PRIVACY.md">Данные и доступ</a> &nbsp; · &nbsp; <a href="CHANGELOG.md">Что нового</a></p>
 
@@ -17,9 +17,9 @@
 
 ## Установка
 
-**Обновляешься с v1.0.0?** Сохрани правки и закрой Make macOS Yours через ⌘Q. Выполни первый шаг и выбери **«Заменить»** в Finder.
+**Переходишь с v1.0.0 или v1.0.1?** Один раз обнови приложение вручную. Сохрани правки, закрой Make macOS Yours через ⌘Q, выполни первый шаг и выбери **«Заменить»** в Finder. [Следующие обновления](#обновления-в-один-клик) можно будет установить из галереи.
 
-**1. Перетащи приложение в «Программы».** [Скачай DMG](https://github.com/sigmnate/make-macos-yours/releases/download/v1.0.1/Make-macOS-Yours-1.0.1-arm64.dmg), открой его двойным щелчком и перетащи **Make macOS Yours** на папку **Applications** справа. Извлеки образ и запусти приложение из «Программ».
+**1. Перетащи приложение в «Программы».** [Скачай DMG](https://github.com/sigmnate/make-macos-yours/releases/download/v1.1.0/Make-macOS-Yours-1.1.0-arm64.dmg), открой его двойным щелчком и перетащи **Make macOS Yours** на папку **Applications** справа. Извлеки образ и запусти приложение из «Программ».
 
 <p align="center"><img src="docs/install/finder.png" width="600" alt="Окно образа в Finder. Слева Make macOS Yours, справа ярлык папки «Программы»"></p>
 
@@ -33,13 +33,13 @@
 Если файл лежит в «Загрузках», открой Терминал и выполни эту команду.
 
 ```sh
-shasum -a 256 ~/Downloads/Make-macOS-Yours-1.0.1-arm64.dmg
+shasum -a 256 ~/Downloads/Make-macOS-Yours-1.1.0-arm64.dmg
 ```
 
-Сравни первые 64 символа с [контрольной суммой релиза](https://github.com/sigmnate/make-macos-yours/releases/download/v1.0.1/SHA256SUMS).
+Сравни первые 64 символа с [контрольной суммой релиза](https://github.com/sigmnate/make-macos-yours/releases/download/v1.1.0/SHA256SUMS).
 
 ```text
-5314b5033d2d392420dc7d3d0b2601bd2fc0c8a5e32ad1c24bac22c6ffb500a1
+fda444be5b1de32c29405a0845b79e0f2910d145c9926da40efab1a7616beee9
 ```
 
 Совпадение подтверждает, что файл идентичен опубликованному. Сама по себе контрольная сумма не подтверждает личность разработчика.
@@ -49,6 +49,16 @@ shasum -a 256 ~/Downloads/Make-macOS-Yours-1.0.1-arm64.dmg
 **3. Выбери нужные функции.** Нажми **«Продолжить»**, чтобы создавать виджеты и пользоваться таймером. Оба разрешения можно выдать позже в разделе **«Окна»** (⌘3).
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/welcome-ru-dark.png"><img src="docs/install/welcome-ru.png" width="510" alt="Экран приветствия с настройками универсального доступа, записи экрана и кнопкой «Продолжить»"></picture></p>
+
+## Обновления в один клик
+
+Начиная с v1.1.0 Студия проверяет GitHub при запуске и каждые шесть часов, пока приложение работает. Когда в галерее появится кнопка **«Обновить»**, нажми её. Студия скачает новую версию и перезапустится. Если в проекте есть несохранённые правки, можно сохранить их или отменить перезапуск.
+
+Открой **Make macOS Yours → Обновления…**, чтобы проверить версию вручную, посмотреть список изменений или отключить автопроверку.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/updates-ru-dark.png"><img src="docs/install/updates-ru.png" width="350" alt="Панель обновлений с версией 1.1.0, временем последней проверки, переключателем автопроверки и кнопкой «Проверить сейчас»"></picture></p>
+
+Студия проверяет контрольную сумму загрузки и сверяет подписи приложения и виджета с установленной версией. Проекты и настройки остаются на месте. macOS может повторно запросить разрешения.
 
 ## Рабочий стол под себя
 
@@ -103,7 +113,7 @@ open build
 
 Эквалайзер обрабатывает звук на Mac и не сохраняет его. В браузере может учитываться звук из нескольких вкладок. Обложка, перемотка и показатели заряда зависят от данных приложения или устройства.
 
-Для обновления собери новую версию с тем же ключом и выполни `swift Update.swift`. Скрипт проверит обе подписи и оставит прежнюю версию в папке `build/`. [Подробности сборки](docs/RELEASE.md).
+**Собрал из исходников?** Собери новую версию с тем же ключом и выполни `swift Update.swift`. Скрипт проверит обе подписи и оставит прежнюю версию в папке `build/`. [Подробности сборки](docs/RELEASE.md).
 
 </details>
 

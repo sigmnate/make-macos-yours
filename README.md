@@ -6,8 +6,8 @@
 <p align="center"><strong>Your Mac. Your rules.</strong><br>
 Design desktop widgets, switch windows with a swipe and turn your Mac’s notch into a music player.</p>
 
-<p align="center"><a href="https://github.com/sigmnate/make-macos-yours/releases/download/v1.0.1/Make-macOS-Yours-1.0.1-arm64.dmg"><img src="docs/install/download-en.svg" width="238" height="48" alt="Download DMG"></a><br>
-<sub>v1.0.1 for Apple silicon · macOS 14+ · Self-signed, not notarized by Apple</sub></p>
+<p align="center"><a href="https://github.com/sigmnate/make-macos-yours/releases/download/v1.1.0/Make-macOS-Yours-1.1.0-arm64.dmg"><img src="docs/install/download-en.svg" width="238" height="48" alt="Download DMG"></a><br>
+<sub>v1.1.0 for Apple silicon · macOS 14+ · Self-signed, not notarized by Apple</sub></p>
 
 <p align="center"><a href="#install"><strong>How to install</strong></a> &nbsp; · &nbsp; <a href="docs/guide.md">User guide</a> &nbsp; · &nbsp; <a href="PRIVACY.md">Privacy</a> &nbsp; · &nbsp; <a href="CHANGELOG.md">Release notes</a></p>
 
@@ -17,9 +17,9 @@ Design desktop widgets, switch windows with a swipe and turn your Mac’s notch 
 
 ## Install
 
-**Updating from v1.0.0?** Save your edits and quit Make macOS Yours with ⌘Q. Follow step 1 and choose **Replace** when Finder asks.
+**Updating from v1.0.0 or v1.0.1?** Install v1.1.0 manually once. Save your work, quit Make macOS Yours with ⌘Q, then follow step 1 and choose **Replace** in Finder. You can install [future updates](#one-click-updates) from the gallery.
 
-**1. Drag the app into Applications.** [Download the DMG](https://github.com/sigmnate/make-macos-yours/releases/download/v1.0.1/Make-macOS-Yours-1.0.1-arm64.dmg), double-click it and drag **Make macOS Yours** onto the **Applications** folder. Eject the disk image, then open the app from Applications.
+**1. Drag the app into Applications.** [Download the DMG](https://github.com/sigmnate/make-macos-yours/releases/download/v1.1.0/Make-macOS-Yours-1.1.0-arm64.dmg), double-click it and drag **Make macOS Yours** onto the **Applications** folder. Eject the disk image, then open the app from Applications.
 
 <p align="center"><img src="docs/install/finder.png" width="600" alt="Finder disk image with Make macOS Yours on the left and the Applications shortcut on the right"></p>
 
@@ -33,13 +33,13 @@ If macOS reports damage or malware, or the checksum differs, stop. Keep Gatekeep
 Run this in Terminal if you saved the file in Downloads.
 
 ```sh
-shasum -a 256 ~/Downloads/Make-macOS-Yours-1.0.1-arm64.dmg
+shasum -a 256 ~/Downloads/Make-macOS-Yours-1.1.0-arm64.dmg
 ```
 
-Compare the first 64 characters with the [release checksum](https://github.com/sigmnate/make-macos-yours/releases/download/v1.0.1/SHA256SUMS) below.
+Compare the first 64 characters with the [release checksum](https://github.com/sigmnate/make-macos-yours/releases/download/v1.1.0/SHA256SUMS) below.
 
 ```text
-5314b5033d2d392420dc7d3d0b2601bd2fc0c8a5e32ad1c24bac22c6ffb500a1
+fda444be5b1de32c29405a0845b79e0f2910d145c9926da40efab1a7616beee9
 ```
 
 A match confirms that the file is identical to the release asset. It does not establish developer identity.
@@ -49,6 +49,16 @@ A match confirms that the file is identical to the release asset. It does not es
 **3. Choose what to enable.** Click **Continue** to design widgets and use the timer. Both permissions are optional. You can grant them later in **Windows** (⌘3).
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/welcome-en-dark.png"><img src="docs/install/welcome-en.png" width="510" alt="Welcome screen with optional Accessibility and Screen Recording controls and the Continue button"></picture></p>
+
+## One-click updates
+
+Starting with v1.1.0, Make macOS Yours checks GitHub for a new release at launch and every six hours while running. When **Update** appears in the gallery, click it to download the new version and restart. If a project has unsaved changes, you can save it or cancel the restart.
+
+Open **Make macOS Yours → Updates…** to check now, read the release notes or turn off automatic checks.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/updates-en-dark.png"><img src="docs/install/updates-en.png" width="350" alt="Updates panel showing v1.1.0, the last check, automatic checks and Check Now"></picture></p>
+
+The updater verifies the download and checks that the app and widget signatures match your installed copy. Your projects and settings stay in place. macOS may still ask you to confirm permissions.
 
 ## A desktop that fits your day
 
@@ -103,7 +113,7 @@ You can design widgets and run a timer without granting additional permissions.
 
 The audio meter processes sound locally without saving it. Browsers can supply audio from multiple tabs. Artwork, seeking and accessory readings depend on what the source reports.
 
-To update a local installation, build a newer version with the same key and run `swift Update.swift`. It checks both signatures and keeps the previous version in `build/`. [Build and release guide](docs/RELEASE.md).
+**Built from source?** Build a newer version with your original key and run `swift Update.swift`. It checks both signatures and keeps the previous version in `build/`. [Build and release guide](docs/RELEASE.md).
 
 </details>
 

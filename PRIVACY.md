@@ -1,6 +1,6 @@
 # Privacy in Make macOS Yours
 
-Make macOS Yours runs on your Mac. It has no account system, analytics service or built-in cloud sync. You can create widgets and use the notch timer without granting Accessibility or Screen Recording. Weather requests, links you open and software updates in release builds can contact external services.
+Make macOS Yours runs on your Mac. It has no account system, analytics service or built-in cloud sync. You can create widgets and use the notch timer without granting Accessibility or Screen Recording. Weather requests, links you open and software updates can contact external services.
 
 ## What can leave the Mac
 
@@ -9,7 +9,8 @@ Make macOS Yours runs on your Mac. It has no account system, analytics service o
 | City search | When you submit a search | The search text and request parameters go to `geocoding-api.open-meteo.com`. |
 | Forecast | When the app or WidgetKit loads or refreshes weather for a selected city | The city's latitude and longitude and the requested forecast fields go to `api.open-meteo.com`. The app does not request the Mac's location. |
 | Links | When you open an HTTPS link | The URL is passed to macOS to open in the default handler. The destination may receive the complete path and query. |
-| Updates | Automatic or manual checks in a release build configured with Sparkle | The configured feed server receives an HTTPS request that can identify the app and version. Downloads may contact the release host or its delivery network. Default local builds omit Sparkle and update checks. |
+| GitHub updates (1.1.0 and later) | By default, shortly after launch and every six hours while running. Turn off **Check automatically** in **Make macOS Yours → Updates…** for manual checks only. | The app requests the latest public release from `api.github.com` with the app name as its user agent. It compares versions locally without a GitHub account, cookies or a token. Choosing **Update** downloads the disk image from GitHub and its delivery network. |
+| Optional Sparkle builds | These builds use their configured feed in place of the GitHub update checker. | The configured feed server receives an HTTPS request that can identify the app and version. Downloads may contact the release host or its delivery network. |
 
 These services can see your IP address and standard request headers. Weather uses an ephemeral URL session with cookies and its URL cache disabled. See [Open-Meteo](https://open-meteo.com/) for the weather service. The app does not send project files, window previews, gesture recordings, calendars or reminders to the weather service or update feed.
 

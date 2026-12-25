@@ -10,6 +10,11 @@ import WidgetKit
 struct Host {
   static func main() {
     let args = CommandLine.arguments.dropFirst()
+    #if !SPARKLE
+      if args.first == UpdateStage.handoffFlag {
+        exit(UpdateStage.complete(Array(args)) ? EXIT_SUCCESS : EXIT_FAILURE)
+      }
+    #endif
     if args.count == 1, let flag = args.first,
       ["--studio-enable-login", "--studio-disable-login"].contains(flag)
     {
@@ -116,6 +121,9 @@ final class PowerDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
       if welcome { showWelcome() }
     }
     if !backgroundLaunch { defaults.set(true, forKey: "studio.welcomeSeen") }
+    #if !SPARKLE
+      StudioUpdates.shared.start()
+    #endif
     ScheduleSync.refresh()
     WidgetCenter.shared.reloadTimelines(ofKind: "UbersichtCharge")
     scheduleRefresh()
@@ -164,6 +172,12 @@ final class PowerDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
       keyEquivalent: ""
     )
     .target = self
+    #if !SPARKLE
+      menu.addItem(
+        withTitle: studioText("Обновления…", "Updates…"), action: #selector(showUpdates),
+        keyEquivalent: ""
+      ).target = self
+    #endif
     menu.addItem(.separator())
     menu.addItem(
       withTitle: studioText("Завершить Make macOS Yours", "Quit Make macOS Yours"),
@@ -266,7 +280,16 @@ final class PowerDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
       && !WindowSwitcher.shared.gestures.preferences.enabled && !AppLauncher.shared.registered
   }
   func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-    composer.exit() ? .terminateNow : .terminateCancel
+    #if SPARKLE
+      return composer.exit() ? .terminateNow : .terminateCancel
+    #else
+      let updating = StudioUpdates.shared.status == .restarting
+      let sheetOpen = window?.attachedSheet != nil || NSApp.modalWindow != nil
+      let approved = !(updating && sheetOpen) && composer.exit()
+      let background = NSApp.activationPolicy() == .accessory
+      return StudioUpdates.shared.allowTermination(approved: approved, background: background)
+        ? .terminateNow : .terminateCancel
+    #endif
   }
   func windowShouldClose(_ sender: NSWindow) -> Bool { composer.exit() }
   func windowWillClose(_ notification: Notification) {
@@ -418,6 +441,12 @@ final class PowerDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
     composer.trackpadPage()
   }
   @objc func notch() { NotchSettings.open() }
+  #if !SPARKLE
+    @objc private func showUpdates() {
+      presentStudio()
+      StudioUpdates.shared.open()
+    }
+  #endif
   @objc func gallery() {
     presentStudio()
     composer.libraryPage()
@@ -448,6 +477,11 @@ final class PowerDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
         withTitle: studioText("Проверить обновления…", "Check for Updates…"),
         action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)), keyEquivalent: ""
       ).target = updates
+    #else
+      app.addItem(
+        withTitle: studioText("Обновления…", "Updates…"), action: #selector(showUpdates),
+        keyEquivalent: ""
+      ).target = self
     #endif
     app.addItem(.separator())
     app.addItem(

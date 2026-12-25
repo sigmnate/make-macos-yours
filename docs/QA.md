@@ -2,6 +2,14 @@
 
 We used an Apple silicon Mac running macOS 27.3.1 for the checks below.
 
+## v1.1.0 · GitHub updates
+
+- Build 48 passed 80 local checks. The update tests cover stable version ordering, asset selection, redirect rules, digest metadata, compatibility, trust checks, offline state, cancelled termination and replacement with rollback.
+- An isolated test host detected the live v1.0.1 release, downloaded the DMG and verified its size, SHA-256 and signatures. Cancelling the restart cleared the staged copy and kept the update available. A separate signed test host exercised the swap and relaunch in an isolated Applications directory. An altered app, widget, nested framework or signing identity failed validation.
+- We upgraded the installed v1.0.1 using the local installer. Saved preferences, widget files and the login item matched their pre-update hashes. The app reported both Accessibility and Screen Recording available, and its ⌘Tab event tap was active. The installed update panel showed 1.1.0 and completed a manual check against GitHub.
+- The v1.1.0 disk image passed integrity, signature and copy checks. The copied app opened in English and Russian in isolated test profiles. The optional Sparkle configuration compiled separately.
+- No newer public release was available to install from the live v1.1.0 panel. An upgrade on a second Mac with default Gatekeeper settings remains untested.
+
 ## v1.0.1 · Dynamic Notch and installer
 
 - Build 47 passed 74 local checks. These cover centered geometry, the requested frame rate on different displays, animation speed, playback changes, Instant mode and Reduce Motion.

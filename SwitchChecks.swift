@@ -686,6 +686,9 @@ import SwiftUI
       try LanguageChecks.run()
       return
     }
+    try GitHubUpdateChecks.run()
+    try UpdateTrustChecks.run()
+    try StudioUpdateChecks.run()
     try NotchChecks.run()
     try GestureChecks.run()
     try LauncherChecks.run()
