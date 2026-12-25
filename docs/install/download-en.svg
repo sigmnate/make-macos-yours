@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 238 48" width="238" height="48" role="img" aria-label="Download DMG">
+  <rect width="238" height="48" rx="24" fill="#0666d5"/>
+  <g fill="#fff" font-family="-apple-system, BlinkMacSystemFont, system-ui, sans-serif" text-anchor="middle">
+    <text x="81" y="30" font-size="16" font-weight="600">Download DMG</text>
+    <rect x="155" y="14" width="1" height="20" opacity=".4"/>
+    <text x="193" y="29" font-size="13" font-weight="500">18.7 MB</text>
+  </g>
+</svg>

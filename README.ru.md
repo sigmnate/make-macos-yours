@@ -6,11 +6,47 @@
 <p align="center"><strong>Твой Mac. Твои правила.</strong><br>
 Создавай виджеты, переключай окна свайпом и управляй музыкой прямо из чёлки Mac.</p>
 
-<p align="center"><a href="#сборка-из-исходников"><strong>Собрать v1.0.0</strong></a> &nbsp; · &nbsp; <a href="docs/guide.ru.md">Руководство</a> &nbsp; · &nbsp; <a href="PRIVACY.md">Данные и доступ</a> &nbsp; · &nbsp; <a href="CHANGELOG.md">Что нового</a></p>
+<p align="center"><a href="https://github.com/sigmnate/make-macos-yours/releases/download/v1.0.0/Make-macOS-Yours-1.0.0-arm64.dmg"><img src="docs/install/download-ru.svg" width="238" height="48" alt="Скачать DMG"></a><br>
+<sub>v1.0.0 для Apple silicon · macOS 14+ · Локальная подпись, без заверения Apple</sub></p>
+
+<p align="center"><a href="#установка"><strong>Установка</strong></a> &nbsp; · &nbsp; <a href="docs/guide.ru.md">Руководство</a> &nbsp; · &nbsp; <a href="PRIVACY.md">Данные и доступ</a> &nbsp; · &nbsp; <a href="CHANGELOG.md">Что нового</a></p>
 
 ![Обложка трека и пять анимированных полос эквалайзера по краям чёлки](docs/media/notch.gif)
 
 **Бесплатно, с открытым кодом.** Одно приложение на Swift для Mac с Apple silicon. Без регистрации, рекламы, подписок и аналитики.
+
+## Установка
+
+**1. Перетащи приложение в «Программы».** [Скачай DMG](https://github.com/sigmnate/make-macos-yours/releases/download/v1.0.0/Make-macOS-Yours-1.0.0-arm64.dmg), открой его двойным щелчком и перетащи **Make macOS Yours** на папку **Applications** справа. Извлеки образ и запусти приложение из «Программ».
+
+<p align="center"><img src="docs/install/finder.png" width="600" alt="Окно образа в Finder. Слева Make macOS Yours, справа ярлык папки «Программы»"></p>
+
+**2. Проверь предупреждение при первом запуске.** У сборки локальная подпись, без Apple Developer ID и нотариального заверения Apple. Если macOS не может проверить разработчика, закрой предупреждение. Только если доверяешь источнику и проверил файл, открой **«Системные настройки → Конфиденциальность и безопасность → Безопасность»**. Нажми **«Всё равно открыть»** для Make macOS Yours и подтверди запуск. Этот шаг показан в [инструкции Apple со скриншотами](https://support.apple.com/ru-ru/102445).
+
+Если macOS сообщает о повреждении или вредоносном ПО либо контрольная сумма отличается, не запускай приложение. Отключать Gatekeeper не нужно.
+
+<details>
+<summary>Как проверить файл по SHA-256</summary>
+
+Если файл лежит в «Загрузках», открой Терминал и выполни эту команду.
+
+```sh
+shasum -a 256 ~/Downloads/Make-macOS-Yours-1.0.0-arm64.dmg
+```
+
+Сравни первые 64 символа с [контрольной суммой релиза](https://github.com/sigmnate/make-macos-yours/releases/download/v1.0.0/SHA256SUMS).
+
+```text
+87c65805707b6daf644e610750cff3c9d71342c4924617e037a5e3572368947f
+```
+
+Совпадение подтверждает, что файл идентичен опубликованному. Сама по себе контрольная сумма не подтверждает личность разработчика.
+
+</details>
+
+**3. Выбери нужные функции.** Нажми **«Продолжить»**, чтобы создавать виджеты и пользоваться таймером. Оба разрешения можно выдать позже в разделе **«Окна»** (⌘3).
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/welcome-ru-dark.png"><img src="docs/install/welcome-ru.png" width="510" alt="Экран приветствия с настройками универсального доступа, записи экрана и кнопкой «Продолжить»"></picture></p>
 
 ## Рабочий стол под себя
 
@@ -39,7 +75,7 @@
 
 ## Сборка из исходников
 
-**v1.0.0 доступна в исходниках.** Готового DMG пока нет. Для сборки нужны Mac с Apple silicon, Swift, Python 3 и Xcode или Command Line Tools с **SDK macOS 27**. Приложение рассчитано на macOS 14 и новее. [На каких системах проверяли](docs/QA.md).
+Для сборки нужны Mac с Apple silicon, Swift, Python 3 и Xcode или Command Line Tools с **SDK macOS 27**. Приложение рассчитано на macOS 14 и новее. [На каких системах проверяли](docs/QA.md).
 
 ```sh
 git clone https://github.com/sigmnate/make-macos-yours.git

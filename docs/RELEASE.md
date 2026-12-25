@@ -1,6 +1,6 @@
 # Release runbook
 
-Version 1 ships as source. Anyone can build it locally. The distribution steps below are for maintainers preparing a signed binary. Keep credentials, release identities, local casks and generated files outside version control.
+Version 1 includes source and a self-signed Apple silicon disk image. See the [installation guide](../README.md#install) and [test limitations](QA.md). The notarization steps below apply to future Developer ID builds. Keep credentials, release identities, local casks and generated files outside version control.
 
 ## Verify the source
 
@@ -21,13 +21,19 @@ open build/preview/site/index.html
 MMY_BUILD=check-updater bash build.sh
 ~~~
 
-The preview uses the Git index for its source ZIP. Stage the reviewed files first. A checkout without Git can supply an existing corresponding source ZIP as the second argument after the output directory. The local DMG includes an Applications shortcut. Its signature belongs to the local keychain and has no notarization ticket. Keep this build on the originating Mac. The local cask contains absolute file URLs and must stay private.
+The preview uses the Git index for its source ZIP. Stage the reviewed files first. A checkout without Git can supply an existing corresponding source ZIP as the second argument after the output directory. The local DMG includes an Applications shortcut. Its signature belongs to the local keychain and has no notarization ticket. Keep the automatic preview separate from public release assets. The local cask contains absolute file URLs and must stay private.
 
 The initial build fetches the upstream MediaRemoteAdapter 0.9.1 source archive. The script checks the pinned SHA-256 before extracting and building. To build offline, supply the same archive in build/mediaremote-adapter-0.9.1.tar.gz. Verify the nested framework signature and the bundled BSD notice before distribution. Recheck Now Playing on each macOS release because the adapter uses a private framework.
 
 The updater check downloads the pinned Sparkle SDK if missing, verifies its SHA-256 and compiles both targets with the framework. The temporary app is discarded, without changing the local build or contacting a feed. The local app never checks for updates. The release configuration uses automatic checks and Sparkle's standard update UI.
 
-## Future binary releases
+## Self-signed disk image for v1.0.0
+
+The [release](https://github.com/sigmnate/make-macos-yours/releases/tag/v1.0.0) uses build 45 from tag v1.0.0, signed with a local certificate. The image contains the app, an Applications shortcut and a hidden `.Notices` directory with licenses and the pinned adapter source. The image uses dmgbuild 1.6.5 with its bundled background. A new local key produces a different identity and checksum.
+
+Keep the public image and SHA256SUMS paired with the matching tag. Verify signatures after copying from the mounted image. Avoid Finder metadata changes on signed bundles. Publish checksums and installation instructions that clearly explain the lack of Apple notarization. Never include signing keys or the local preview cask.
+
+## Future Developer ID releases
 
 Only proceed after explicit release approval and a naming decision. The following steps involve Apple services, GitHub or a public web host.
 

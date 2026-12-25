@@ -2,6 +2,15 @@
 
 Builds 39 through 45 were built and exercised on an Apple silicon Mac running macOS 27.3.1. These are local observations, not a compatibility certification or a full security audit.
 
+## Installer checks for v1.0.0
+
+- Built an arm64 app from tag v1.0.0, then verified the DMG locally and after an anonymous download from GitHub Releases. The downloads matched byte for byte. The disk image passed `hdiutil verify`.
+- Verified the integrity of the app, WidgetKit extension and MediaRemoteAdapter framework with `codesign` on the mounted volume and on a copy in a temporary Applications directory. The installed files matched the signed build.
+- Launched that copy in English and Russian on the build Mac with a test profile. The editor and welcome sheet appeared in each language. The README shows the Finder window and the same welcome view with the optional permissions turned off.
+- **Gatekeeper limitation.** Assessments were disabled on this Mac before testing. The distribution check reported a missing notarization ticket. This build uses a local signing identity. The first-launch exception and WidgetKit registration on a second Mac with default security settings have not been verified.
+
+## Application checks
+
 - **v1.0.0 (build 45)** passed 72 local checks, including English and Russian labels, primary language selection, sample presets and recorded shortcuts. The locally signed app and WidgetKit extension both report version 1.0.0. The two README languages, linked media and expandable permissions section were tested in a local WebKit preview at widths of 320, 390 and 1024 pixels.
 - Build 44 passed 71 checks. Color tests covered dark, neutral, transparent, single-color and two-tone artwork, late arrivals, timing patches, clear events, fallback, preference recovery and manual colors. Studio previews were inspected in English and Russian in light and dark appearances. With the installed build and a local silent fixture, the meter matched the red and cyan covers in two consecutive tracks and the notch returned to the idle frame. This was a test of display color, separate from frequency analysis.
 - Build 43 passed 68 checks. Offline audio tests covered isolated frequencies, out-of-phase stereo, interleaved samples, partial buffers, impulses, decay and silence. On the installed build an isolated player changed the idle 183 × 32 panel to 283 × 32 while playing, restored the idle frame on pause, expanded on resume and restored it when the player stopped. A silent WebKit fixture displayed its cover and the five resting dots. A metadata-only test client showed the fallback glyph. Audible playback in third-party players was not tested.

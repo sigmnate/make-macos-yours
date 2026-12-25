@@ -6,11 +6,47 @@
 <p align="center"><strong>Your Mac. Your rules.</strong><br>
 Design desktop widgets, switch windows with a swipe and turn your Mac’s notch into a music player.</p>
 
-<p align="center"><a href="#build-from-source"><strong>Build v1.0.0</strong></a> &nbsp; · &nbsp; <a href="docs/guide.md">User guide</a> &nbsp; · &nbsp; <a href="PRIVACY.md">Privacy</a> &nbsp; · &nbsp; <a href="CHANGELOG.md">Release notes</a></p>
+<p align="center"><a href="https://github.com/sigmnate/make-macos-yours/releases/download/v1.0.0/Make-macOS-Yours-1.0.0-arm64.dmg"><img src="docs/install/download-en.svg" width="238" height="48" alt="Download DMG"></a><br>
+<sub>v1.0.0 for Apple silicon · macOS 14+ · Self-signed, not notarized by Apple</sub></p>
+
+<p align="center"><a href="#install"><strong>How to install</strong></a> &nbsp; · &nbsp; <a href="docs/guide.md">User guide</a> &nbsp; · &nbsp; <a href="PRIVACY.md">Privacy</a> &nbsp; · &nbsp; <a href="CHANGELOG.md">Release notes</a></p>
 
 ![Dynamic notch during music playback, with artwork and an animated five-band equalizer](docs/media/notch.gif)
 
 **Free and open source.** One native Swift app for Apple silicon Macs. No accounts, ads, subscriptions or analytics.
+
+## Install
+
+**1. Drag the app into Applications.** [Download the DMG](https://github.com/sigmnate/make-macos-yours/releases/download/v1.0.0/Make-macOS-Yours-1.0.0-arm64.dmg), double-click it and drag **Make macOS Yours** onto the **Applications** folder. Eject the disk image, then open the app from Applications.
+
+<p align="center"><img src="docs/install/finder.png" width="600" alt="Finder disk image with Make macOS Yours on the left and the Applications shortcut on the right"></p>
+
+**2. Review the first launch warning.** This build is self-signed. It has no Apple Developer ID signature or notarization. If macOS can’t verify the developer, dismiss the warning. Only if you trust this release and have checked the file, go to **System Settings → Privacy & Security → Security** and choose **Open Anyway** for Make macOS Yours. Confirm when prompted. [Apple’s guide with screenshots](https://support.apple.com/en-us/102445) shows this step.
+
+If macOS reports damage or malware, or the checksum differs, stop. Keep Gatekeeper enabled.
+
+<details>
+<summary>Verify the download with SHA-256</summary>
+
+Run this in Terminal if you saved the file in Downloads.
+
+```sh
+shasum -a 256 ~/Downloads/Make-macOS-Yours-1.0.0-arm64.dmg
+```
+
+Compare the first 64 characters with the [release checksum](https://github.com/sigmnate/make-macos-yours/releases/download/v1.0.0/SHA256SUMS) below.
+
+```text
+87c65805707b6daf644e610750cff3c9d71342c4924617e037a5e3572368947f
+```
+
+A match confirms that the file is identical to the release asset. It does not establish developer identity.
+
+</details>
+
+**3. Choose what to enable.** Click **Continue** to design widgets and use the timer. Both permissions are optional. You can grant them later in **Windows** (⌘3).
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/welcome-en-dark.png"><img src="docs/install/welcome-en.png" width="510" alt="Welcome screen with optional Accessibility and Screen Recording controls and the Continue button"></picture></p>
 
 ## A desktop that fits your day
 
@@ -39,7 +75,7 @@ The equalizer picks up colors from the album cover. Use a custom color or a two-
 
 ## Build from source
 
-**v1.0.0 is a source release.** There is no prebuilt DMG. Use an Apple silicon Mac with Swift, Python 3 and Xcode or Command Line Tools that include the **macOS 27 SDK**. The deployment target is macOS 14. See [tested configurations](docs/QA.md) for details.
+Use an Apple silicon Mac with Swift, Python 3 and Xcode or Command Line Tools that include the **macOS 27 SDK**. The deployment target is macOS 14. See [tested configurations](docs/QA.md) for details.
 
 ```sh
 git clone https://github.com/sigmnate/make-macos-yours.git
